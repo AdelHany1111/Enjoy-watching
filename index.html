@@ -334,7 +334,7 @@ const render2=render;render=function(){render2();if(view==='set')paint();else op
 const marks=i=>{const b=$('#mk3');if(b)b.innerHTML=(D.marks[i]||[]).map(s=>B('seek',s,time(s))).join('')};
 const play2=play;play=function(i){if(S().kids&&!V.has(i))return toast('غير متاح في وضع الأطفال');if(D.day&&D.day.d===day()&&+S().limit&&D.day.s>=S().limit*60)return toast('انتهى حد المشاهدة اليومي');
  cur=0;state=0;if(!queue.includes(i))queue=[];play2(i);if(!P||P.i!==i)return;const f=$('#pl iframe');if(loop||queue.length)f.done=1;
- $('#pl .fr').insertAdjacentHTML('afterend',`<div class="pc">${B('mark',i,'إشارة هنا')}${sel('data-rate',1,[0.5,1,1.25,1.5,2].map(n=>[n,n+'×']))}${B('loop',1,'تكرار',loop)}${B('seen',i,'تبديل «مشاهد»')}${B('addtag',i,'وسم')}${B('cpage',P.h||'','صفحة القناة')}<div id="mk3"></div></div>`);marks(i)};
+ $('#pl .fr').insertAdjacentHTML('afterend',`<div class="pc"><button class="bt g" data-pc="fs">⛶ ملء الشاشة</button><button class="bt g" data-pc="rate">⚡ 1×</button><button class="bt g" data-pc="vol">🔊 الصوت</button><button class="bt g on" data-pc="cc">CC ترجمة</button><button class="bt g${loop?' on':''}" data-pc="loop">🔁 تكرار</button>${sel('data-rate',1,[0.5,1,1.25,1.5,2].map(n=>[n,n+'×']))}${B('loop',1,'تكرار',loop)}${B('cpage',P.h||'','صفحة القناة')}<div id="mk3"></div></div>`);marks(i)};
 addEventListener('message',e=>{const f=$('#pl iframe');if(!f||e.source!==f.contentWindow||!P)return;let d;try{d=JSON.parse(e.data).info}catch(x){return}if(!d)return;
  if(d.currentTime>=0)cur=d.currentTime;if(d.duration)D.dur[P.i]=d.duration;
  if(d.playerState!==undefined){const end=d.playerState===0&&state!==0;state=d.playerState;if(end){if(loop){cmd('seekTo',0,true);cmd('playVideo')}else if(queue.length){const k=queue.indexOf(P.i);if(k>=0&&queue[k+1])play(queue[k+1])}}}});
@@ -385,6 +385,17 @@ build();render();
 .ovc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:26px;pointer-events:none}.ovc button{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:#0008;font-size:16px}.ovc .big{width:62px;height:62px;font-size:24px;background:var(--ac);color:var(--on)}
 .ovb{position:absolute;bottom:0;inset-inline:0;padding:6px 12px 8px;direction:ltr}.ovb input{width:100%;accent-color:var(--ac);margin:0}.ovr{display:flex;align-items:center;gap:6px;font-size:12px}.ovr .sp{flex:1}.ovr button{padding:4px 8px;border-radius:8px;background:#fff2;font-size:13px}.ovr button.on{background:var(--ac);color:var(--on)}
 .fr:fullscreen{aspect-ratio:auto}#pl.mini .ovb,#pl.mini .ovc button:not(.big){display:none}.pc [data-rate],.pc [data-loop]{display:none}
+.ov:not(.show) *{pointer-events:none!important}
+.ovr .fsx{display:none}
+.fr:fullscreen .ovr .fsx,.fr.pfs .ovr .fsx{display:inline-block}
+.fr:-webkit-full-screen .ovr .fsx{display:inline-block}
+.fr:-webkit-full-screen{aspect-ratio:auto;width:100%;height:100%}
+.fr.pfs{position:fixed!important;inset:0;z-index:99999;width:100%;height:100%;aspect-ratio:auto}
+.nwb{display:inline-block;background:linear-gradient(135deg,#ff3d71,#ff8a00);color:#fff;font:800 10px/1.5 sans-serif;padding:1px 8px;border-radius:999px;margin-inline-start:6px;vertical-align:middle;font-style:normal;white-space:nowrap}
+.ynw{position:absolute;top:8px;inset-inline-end:8px;background:linear-gradient(135deg,#ff3d71,#ff8a00);color:#fff;font:800 11px sans-serif;padding:3px 10px;border-radius:999px;box-shadow:0 2px 10px #ff3d7188;z-index:1}
+.fnw{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cd);border:1.5px solid var(--bd);border-radius:16px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:700}
+.fnw small{display:block;color:var(--mu);font-weight:400;font-size:12px;margin-top:3px;line-height:1.6}
+.fnw .bt{flex:none;white-space:nowrap;padding:8px 12px;font-size:13px}
 </style>
 <script>
 (()=>{
@@ -407,9 +418,15 @@ setInterval(()=>S().auto!==false&&refresh(false),6e5);
 const statHTML=()=>{const r=D.rs;return`<h4>إحصائيات التحديث</h4><div class="sg"><div class="si"><div><b>${RT?'جارٍ التحديث في الخلفية…':'آخر تحديث'}</b><small id="rs5">${RT?`تم فحص ${RT.n} من ${RT.T}`:r?ago(r.t):'لم يتم بعد'}</small></div><button class="bt g" data-re5>تحديث الآن</button></div>${r?`<div class="si"><b>نجح</b><span style="color:#4ade80">${r.ok} قناة</span></div><div class="si"><div><b>فشل</b>${r.bad.length?`<small>${r.bad.map(esc).join('، ')}</small>`:''}</div><span style="color:${r.fail?'#ff5d6c':'inherit'}">${r.fail} قناة</span></div><div class="si"><b>الإجمالي</b><span>${r.total} قناة · ${r.sec} ث</span></div>`:''}</div>`};
 // المتابعة
 let fm=false,fq='';
+/* علامة «جديد» للقنوات المتابَعة: فيديو نُشر بعد وقت المتابعة (آخر 30 يوماً) ولم تشاهده */
+const FT=()=>D.fts||(D.fts={});
+(()=>{let c=0;Object.keys(fo()).forEach(h=>{if(fo()[h]&&!FT()[h]){FT()[h]=Date.now();c=1}});if(c)save()})();
+const fnew=v=>{const t=FT()[v.h];return !!(v&&fo()[v.h]&&t&&v.p>t&&v.p>Date.now()-2592e6&&!D.seen[v.i])};
+const fsum=()=>{const m={};V.forEach(v=>{if(fnew(v))m[v.h]=(m[v.h]||0)+1});return m};
 const folBtn=h=>`<button class="bt g fb${fo()[h]?' on':''}" data-fol5="${h}">${fo()[h]?'✓ تتابع القناة':'＋ متابعة القناة'}</button>`;
-const chList=()=>`<input class="in" id="fq5" placeholder="ابحث عن قناة" value="${esc(fq)}">`+Object.keys(SEC).map(k=>{const cs=CH.filter(c=>c[2]===k&&(!fq||c[1].toLowerCase().includes(fq.toLowerCase())));return cs.length?`<div class="sh"><span>${SEC[k].n}</span></div>`+cs.map(c=>`<div class="row"><span>${esc(c[1])}</span>${folBtn(c[0])}</div>`).join(''):''}).join('');
-const vFol=()=>{const hs=Object.keys(fo()).filter(h=>fo()[h]),a=sorted(v=>fo()[v.h]&&vis(v));return tbar('متابعاتي','logo')+`<div class="ch"><button class="${fm?'':'on'}" data-fm="0">فيديوهات المتابعة (${hs.length})</button><button class="${fm?'on':''}" data-fm="1">اختيار القنوات</button></div>`+(fm?chList():list(a.slice(0,page),empty('castle',hs.length?'لا توجد فيديوهات بعد':'لا تتابع أي قناة','اضغط «اختيار القنوات» وتابع قنواتك المفضلة'))+more(a.length,page))};
+const fcn=h=>fsum()[h]||0;
+const chList=()=>`<input class="in" id="fq5" placeholder="ابحث عن قناة" value="${esc(fq)}">`+Object.keys(SEC).map(k=>{const cs=CH.filter(c=>c[2]===k&&(!fq||c[1].toLowerCase().includes(fq.toLowerCase())));return cs.length?`<div class="sh"><span>${SEC[k].n}</span></div>`+cs.map(c=>`<div class="row"><span>${esc(c[1])}${fo()[c[0]]&&fcn(c[0])?` <b class="nwb">${fcn(c[0])} جديد</b>`:''}</span>${folBtn(c[0])}</div>`).join(''):''}).join('');
+const vFol=()=>{const hs=Object.keys(fo()).filter(h=>fo()[h]),a=sorted(v=>fo()[v.h]&&vis(v)),m=fsum(),ks=Object.keys(m),nn=ks.reduce((t,h)=>t+m[h],0),nm=h=>{const c=CH.find(x=>x[0]===h);return c?c[1]:h};return tbar('متابعاتي','logo')+`<div class="ch"><button class="${fm?'':'on'}" data-fm="0">فيديوهات المتابعة (${hs.length})${nn?` <b class="nwb">${nn} جديد</b>`:''}</button><button class="${fm?'on':''}" data-fm="1">اختيار القنوات</button></div>`+(fm?chList():(nn?`<div class="fnw"><div>✨ ${nn} فيديو جديد من ${ks.length} قناة<small>${ks.map(h=>esc(nm(h))+' ('+m[h]+')').join(' · ')}</small></div><button class="bt g" data-fread>✓ تعليم الكل كمقروء</button></div>`:'')+list(a.slice(0,page),empty('castle',hs.length?'لا توجد فيديوهات بعد':'لا تتابع أي قناة','اضغط «اختيار القنوات» وتابع قنواتك المفضلة'))+more(a.length,page))};
 const vRec=()=>{const a=sorted(v=>hm(v)&&vis(v));return tbar('مضاف حديثاً','logo')+list(a.slice(0,page),empty('reel','لا توجد فيديوهات','جارٍ التجهيز'))+more(a.length,page)};
 const vs5=vSec;vSec=k=>k==='fol'?vFol():k==='rec'?vRec():vs5(k);
 // الرئيسية
@@ -422,9 +439,12 @@ ${all.length?row('مضاف حديثاً',all.slice(0,6),'rec',all.length)+row('�
 // زخارف البطاقات: مشاهدات، جديد، علامة التميز
 const deco=()=>document.querySelectorAll('.vc:not([data-d5])').forEach(c=>{c.dataset.d5=1;const v=getV(c.dataset.i);if(!v)return;const th=c.querySelector('.th'),g=v.h===HOT;
 if(c.classList.contains('nw')&&Date.now()-v.p<6048e5)th.insertAdjacentHTML('beforeend','<span class="nb">جديد</span>');
+else if(fnew(v))th.insertAdjacentHTML('beforeend','<span class="nb">جديد</span>');
 if(g){c.classList.add('gm');th.insertAdjacentHTML('beforeend','<span class="gb">★ رائع</span>')}
 const t=c.querySelector('h3');if(t&&(v.w!=null||g))t.insertAdjacentHTML('afterend',`<div class="v5">${v.w!=null?'<span>👁 '+fmt(v.w)+' مشاهدة</span>':''}${g?'<b>★★★★★ مميز</b>':''}</div>`)});
 new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});
+const homeBd=()=>{if(view!=='home')return;const s=[...document.querySelectorAll('#main .sh span')].find(x=>x.textContent.trim().startsWith('من قنواتك المتابَعة'));if(!s||s.querySelector('.nwb'))return;let n=0;V.forEach(v=>{if(fnew(v))n++});if(n)s.insertAdjacentHTML('beforeend',`<b class="nwb">${n} جديد</b>`)};
+new MutationObserver(homeBd).observe(document.body,{childList:true,subtree:true});
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>';
 const r5=render;render=function(){r5();
 if(!S().kids)$('#nv').insertAdjacentHTML('beforeend',`<button data-go="fol" class="${view==='fol'?'on':''}">${STAR}<span>متابعاتي</span></button>`);
@@ -436,16 +456,36 @@ let ps={t:0,d:0,s:-1,m:0,r:1},hid,tp,lt=0,lx=0;
 const cmd5=(f,...a)=>{const x=$('#pl iframe');x&&x.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a}),'*')};
 const tf=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+c:m+':'+c};
 const showOv=()=>{const o=$('#pl .ov');if(!o)return;o.classList.add('show');clearTimeout(hid);if(ps.s===1)hid=setTimeout(()=>o.classList.remove('show'),3500)};
-const ui=()=>{const o=$('#pl .ov');if(!o)return;const sk=$('#sk');if(document.activeElement!==sk&&ps.d)sk.value=ps.t/ps.d*1000;$('#tm').textContent=tf(ps.t)+' / '+tf(ps.d);o.querySelector('.big').textContent=ps.s===1?'⏸':'▶';o.querySelector('[data-pc=vol]').textContent=ps.m?'🔇':'🔊';o.querySelector('[data-pc=rate]').textContent=ps.r+'×'};
+const ui=()=>{const o=$('#pl .ov');if(!o)return;const sk=$('#sk');if(document.activeElement!==sk&&ps.d)sk.value=ps.t/ps.d*1000;$('#tm').textContent=tf(ps.t)+' / '+tf(ps.d);o.querySelector('.big').textContent=ps.s===1?'⏸':'▶';document.querySelectorAll('#pl [data-pc=vol]').forEach(b=>b.textContent=(ps.m?'🔇':'🔊')+(b.closest('.pc')?(ps.m?' مكتوم':' الصوت'):''));document.querySelectorAll('#pl [data-pc=rate]').forEach(b=>b.textContent=(b.closest('.pc')?'⚡ ':'')+ps.r+'×');document.querySelectorAll('#pl [data-pc=cc]').forEach(b=>b.classList.toggle('on',S().cc!==0))};
+/* ملء الشاشة (مع بديل لأجهزة لا تدعمه) */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsToggle=()=>{const fr=$('#pl .fr');if(!fr)return;
+if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+if(fr.classList.contains('pfs')){fr.classList.remove('pfs');return}
+const rq=fr.requestFullscreen||fr.webkitRequestFullscreen;
+if(!rq){fr.classList.add('pfs');return}
+try{const r=rq.call(fr);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>fr.classList.add('pfs'))}catch(e){fr.classList.add('pfs')}};
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(!fsEl()){try{screen.orientation.unlock()}catch(e){}}}));
+/* الترجمة: إيقاف/تشغيل (الاختيار يُحفظ للفيديوهات التالية) */
+const ccSend=()=>{cmd5('unloadModule','captions');cmd5('setOption','captions','track',{})};
+const ccApply=()=>{if(S().cc===0)ccSend()};
+const ccToggle=()=>{const f=$('#pl iframe');if(!f)return;
+if(S().cc!==0){S().cc=0;save();ccSend();setTimeout(ccSend,400);toast('تم إيقاف الترجمة')}
+else{S().cc=1;save();ps.ap=0;f.src=f.src.replace(/&(start|cc_load_policy)=\d+/g,'')+'&cc_load_policy=1&start='+Math.floor(ps.t||0);toast('جارٍ تشغيل الترجمة')}
+ui()};
 const p5=play;play=function(i){p5(i);if(!P||P.i!==i)return;const f=$('#pl iframe'),fr=$('#pl .fr');if(!f)return;
-f.src+='&controls=0&modestbranding=1&iv_load_policy=3&fs=0&disablekb=1';ps={t:0,d:0,s:-1,m:0,r:+S().rate||1};
-fr.insertAdjacentHTML('beforeend',`<div class="ov show"><div class="ovc"><button data-pc="-10">⏪</button><button class="big" data-pc="pp">▶</button><button data-pc="10">⏩</button></div><div class="ovb"><input type="range" id="sk" min="0" max="1000" value="0"><div class="ovr"><span id="tm">0:00 / 0:00</span><span class="sp"></span><button data-pc="vol">🔊</button><button data-pc="rate">1×</button><button data-pc="loop">🔁</button><button data-pc="fs">⛶</button></div></div></div>`);
+f.src+='&controls=0&modestbranding=1&iv_load_policy=3&fs=0&disablekb=1'+(S().cc===1?'&cc_load_policy=1':'');ps={t:0,d:0,s:-1,m:0,r:+S().rate||1};f.addEventListener('load',()=>{setTimeout(ccApply,1000);setTimeout(ccApply,2500)});
+fr.insertAdjacentHTML('beforeend',`<div class="ov show"><div class="ovc"><button data-pc="-10">⏪</button><button class="big" data-pc="pp">▶</button><button data-pc="10">⏩</button></div><div class="ovb"><input type="range" id="sk" min="0" max="1000" value="0"><div class="ovr"><span id="tm">0:00 / 0:00</span><span class="sp"></span><button class="fsx" data-pc="vol">🔊</button><button class="fsx" data-pc="rate">1×</button><button class="fsx on" data-pc="cc">CC</button><button class="fsx" data-pc="loop">🔁</button><button class="fsx" data-pc="fs">⛶</button></div></div></div>`);
 const o=fr.querySelector('.ov');o.onclick=e=>{if(e.target.closest('button,input'))return;const r=o.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+if(!o.classList.contains('show')){const inb=(el,l,t,rt,b)=>{if(!el)return false;const q=el.getBoundingClientRect();return e.clientX>=q.left-l&&e.clientX<=q.right+rt&&e.clientY>=q.top-t&&e.clientY<=q.bottom+b};
+const bt=[...o.querySelectorAll('.ovc button')].find(b=>inb(b,8,8,8,8));
+if(bt){clearTimeout(tp);lt=0;bt.click();return}
+const sk=$('#sk');if(sk&&ps.d&&inb(sk,0,18,0,6)){clearTimeout(tp);lt=0;const q=sk.getBoundingClientRect();sk.value=Math.min(1,Math.max(0,(e.clientX-q.left)/q.width))*1000;sk.dispatchEvent(new Event('input',{bubbles:true}));showOv();return}}
 if(Date.now()-lt<300&&Math.abs(x-lx)<.25){clearTimeout(tp);lt=0;x<.35?cmd5('seekTo',Math.max(0,ps.t-10),true):x>.65?cmd5('seekTo',ps.t+10,true):cmd5(ps.s===1?'pauseVideo':'playVideo')}else{lt=Date.now();lx=x;clearTimeout(tp);tp=setTimeout(()=>{o.classList.contains('show')?o.classList.remove('show'):showOv()},260)}};
 if(P.h)$('#pl .pi h2').insertAdjacentHTML('afterend',`<div class="fw5"><span>${P.w!=null?'👁 '+fmt(P.w)+' مشاهدة':''}</span>${folBtn(P.h)}</div>`);ui()};
 addEventListener('message',e=>{const f=$('#pl iframe');if(!f||e.source!==f.contentWindow)return;let d;try{d=JSON.parse(e.data).info}catch(x){return}if(!d)return;
 if(d.currentTime!==undefined)ps.t=d.currentTime;if(d.duration)ps.d=d.duration;if(d.muted!==undefined)ps.m=d.muted;if(d.playbackRate)ps.r=d.playbackRate;
-if(d.playerState!==undefined){ps.s=d.playerState;if(d.playerState===1&&!ps.ap){ps.ap=1;cmd5('setPlaybackRate',+S().rate||1)}if(d.playerState===1)showOv()}ui()});
+if(d.playerState!==undefined){ps.s=d.playerState;if(d.playerState===1&&!ps.ap){ps.ap=1;cmd5('setPlaybackRate',+S().rate||1);setTimeout(ccApply,800);setTimeout(ccApply,2500)}if(d.playerState===1)showOv()}ui()});
 document.addEventListener('input',e=>{if(e.target.id==='sk'&&ps.d){ps.t=e.target.value/1000*ps.d;cmd5('seekTo',ps.t,true)}});
 document.addEventListener('change',e=>{if(e.target.id==='fq5'){fq=e.target.value.trim();render()}});
 document.addEventListener('keydown',e=>{if(!$('#pl.on')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=='sk')return;const k=e.key;
@@ -454,11 +494,12 @@ document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let
 if(x=q('data-pc')){const a=x.dataset.pc;
 if(a==='pp')cmd5(ps.s===1?'pauseVideo':'playVideo');else if(a==='10'||a==='-10')cmd5('seekTo',Math.max(0,ps.t+ +a),true);
 else if(a==='rate'){const L=[.5,.75,1,1.25,1.5,1.75,2],n=L[(L.indexOf(ps.r)+1)%L.length]||1;S().rate=n;save();ps.r=n;cmd5('setPlaybackRate',n)}
-else if(a==='vol'){cmd5(ps.m?'unMute':'mute');ps.m=!ps.m}else if(a==='loop'){const l=$('#pl [data-loop]');l&&l.click();x.classList.toggle('on')}
-else if(a==='fs'){const fr=$('#pl .fr');document.fullscreenElement?document.exitFullscreen():fr.requestFullscreen&&fr.requestFullscreen()}
+else if(a==='vol'){cmd5(ps.m?'unMute':'mute');ps.m=!ps.m}else if(a==='loop'){const l=$('#pl [data-loop]');l&&l.click();const on=l?l.classList.contains('on'):!x.classList.contains('on');document.querySelectorAll('#pl [data-pc=loop]').forEach(b=>b.classList.toggle('on',on))}
+else if(a==='fs'){fsToggle()}else if(a==='cc'){ccToggle()}
 ui();showOv();return}
-if(x=q('data-fol5')){const h=x.dataset.fol5;fo()[h]?delete fo()[h]:fo()[h]=1;save();toast(fo()[h]?'تمت المتابعة':'أُلغيت المتابعة');
+if(x=q('data-fol5')){const h=x.dataset.fol5;fo()[h]?(delete fo()[h],delete FT()[h]):(fo()[h]=1,FT()[h]=Date.now());save();toast(fo()[h]?'تمت المتابعة':'أُلغيت المتابعة');
 if(view==='fol'&&!$('#pl.on'))render();else document.querySelectorAll(`[data-fol5="${h}"]`).forEach(b=>{b.classList.toggle('on',!!fo()[h]);b.textContent=fo()[h]?'✓ تتابع القناة':'＋ متابعة القناة'})}
+if(q('data-fread')){Object.keys(fo()).forEach(h=>{if(fo()[h])FT()[h]=Date.now()});save();toast('تم تعليم الكل كمقروء');render()}
 if(x=q('data-fm')){fm=x.dataset.fm==='1';render()}
 if(q('data-re5')){refresh(true);toast('بدأ التحديث في الخلفية');setTimeout(()=>{if(view==='set')render()},60)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S().auto!==false)refresh(false)});
@@ -525,8 +566,9 @@ async function chPage(h,tok){
  for(const s of order){try{return await(s==='inv'?invLists(h,tok):pipLists(h,tok))}catch(e){le=e}}
  throw le}
 function commit(h,items,full){
- const now=Date.now(),recs=[],ids=new Set();
- items.forEach((x,j)=>{if(!x.id||ids.has(x.id))return;ids.add(x.id);const o=LM.get(x.id)||{id:x.id};o.t=x.t||o.t||'قائمة تشغيل';o.h=h;if(x.th)o.th=x.th;else if(!o.th)o.th='';if(x.n>0)o.n=x.n;if(x.u)o.u=x.u;o.o=j;o.f=now;delete o.fav0;LM.set(x.id,o);recs.push(o)});
+ const now=Date.now(),recs=[],ids=new Set();let fch=0;
+ items.forEach((x,j)=>{if(!x.id||ids.has(x.id))return;ids.add(x.id);{const ff=FV()[x.id];if(ff&&x.n>0){if(ff.ln==null)ff.ln=x.n;else{if(x.n>ff.ln)ff.nw=(ff.nw||0)+x.n-ff.ln;ff.ln=x.n}fch=1}}const o=LM.get(x.id)||{id:x.id};o.t=x.t||o.t||'قائمة تشغيل';o.h=h;if(x.th)o.th=x.th;else if(!o.th)o.th='';if(x.n>0)o.n=x.n;if(x.u)o.u=x.u;o.o=j;o.f=now;delete o.fav0;LM.set(x.id,o);recs.push(o)});
+ if(fch)save();
  if(full){const gone=[];LM.forEach((l,id)=>{if(l.h===h&&!ids.has(id)&&!FV()[id])gone.push(id)});gone.forEach(id=>{LM.delete(id);delete YS.vids[id];idbDelPl(id)})}
  const m={k:'c:'+h,at:now,n:ids.size,rt:full?0:now+18e5};MC.set(h,m);idbPut('lists',recs);idbPut('meta',[m])}
 async function doCh(c){
@@ -540,8 +582,8 @@ async function doCh(c){
 let paintT=0;const paintSoon=()=>{if(paintT)return;paintT=setTimeout(()=>{paintT=0;if(view==='ypl'&&!YS.open&&!P){updGrid()}stat()},1200)};
 async function syncAll(force,cat){
  if(YS.busy||!YS.ready)return;
- const now=Date.now(),ttl=(+Y().ttl||72)*36e5;
- let L=CH.filter(c=>(!cat||cat==='all'||c[2]===cat)&&(force||(()=>{const m=MC.get(c[0]);return !m||(!(m.rt>now)&&now-(m.at||0)>ttl)})()));
+ const now=Date.now(),ttl=(+Y().ttl||72)*36e5,favH=new Set(Object.values(FV()).map(x=>x.h));
+ let L=CH.filter(c=>(!cat||cat==='all'||c[2]===cat)&&(force||(()=>{const m=MC.get(c[0]);return !m||(!(m.rt>now)&&now-(m.at||0)>(favH.has(c[0])?Math.min(ttl,216e5):ttl))})()));
  L=L.map((c,i)=>[c,i]).sort((a,b)=>((a[0][2]===YS.cat?0:1)-(b[0][2]===YS.cat?0:1))||a[1]-b[1]).map(x=>x[0]);
  if(!L.length){stat();return}
  YS.busy=true;YS.prog={n:0,T:L.length};let k=0;stat();
@@ -602,6 +644,9 @@ async function syncPl(pid){
 const thumb=l=>l.th?(/^[\w-]{11}$/.test(l.th)?'https://i.ytimg.com/vi/'+l.th+'/mqdefault.jpg':/^https:/.test(l.th)?l.th:''):'';
 const dur=s=>{s=+s||0;if(!s)return'';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+c:m+':'+c};
 const cnt=l=>l.n||(YS.vids[l.id]&&YS.vids[l.id].length)||0;
+const favNew=l=>{const f=FV()[l.id];return f&&f.nw>0?f.nw:0};
+const isNewV=(pid,i)=>{const f=FV()[pid];return !!(f&&f.ids&&f.ids.length&&!f.ids.includes(i))};
+const favBd=()=>{let n=0;Object.keys(FV()).forEach(id=>{const l=LM.get(id);if(l&&favNew(l))n++});return n?` <b class="nwb">${n} جديد</b>`:''};
 function filt(){
  const m=chm(),t=norm(YS.q),kids=S().kids,kk=S().kk||['anime','stories'],srt=Y().sort||'upd',a=[];
  LM.forEach(l=>{const c=m.get(l.h);if(!c)return;if(kids&&!kk.includes(c[2]))return;if(YS.fav&&!FV()[l.id])return;if(YS.cat!=='all'&&c[2]!==YS.cat)return;if(YS.sub!=='all'&&c[3]!==YS.sub)return;if(t&&!norm(l.t+' '+c[1]).includes(t))return;a.push(l)});
@@ -610,7 +655,7 @@ function filt(){
  else a.sort((x,y)=>(y.u||0)-(x.u||0)||(x.o||0)-(y.o||0));
  return a}
 const card=l=>{const c=chm().get(l.h),p=PP()[l.id],n=cnt(l),im=thumb(l);
- return`<article class="ypc" data-ypo="${E(l.id)}"><div class="th">${im?`<img loading="lazy" src="${E(im)}" alt="">`:''}<span class="ypn">${n?'▶ '+n:'قائمة'}</span><button class="ypf hb${FV()[l.id]?' on':''}" data-yfv="${E(l.id)}" aria-label="مفضلة">${IC.heart}</button></div><div class="ypb"><div class="ytt">${E(l.t)}</div><small>${E(c?c[1]:'')}</small>${p&&p.done?'<small style="color:var(--ac)">✓ اكتملت</small>':p?`<small style="color:var(--ac)">وصلت للفيديو ${p.n+1}</small>`:''}</div></article>`};
+ return`<article class="ypc" data-ypo="${E(l.id)}"><div class="th">${im?`<img loading="lazy" src="${E(im)}" alt="">`:''}${favNew(l)?`<span class="ynw">جديد · +${favNew(l)}</span>`:''}<span class="ypn">${n?'▶ '+n:'قائمة'}</span><button class="ypf hb${FV()[l.id]?' on':''}" data-yfv="${E(l.id)}" aria-label="مفضلة">${IC.heart}</button></div><div class="ypb"><div class="ytt">${E(l.t)}</div><small>${E(c?c[1]:'')}</small>${p&&p.done?'<small style="color:var(--ac)">✓ اكتملت</small>':p?`<small style="color:var(--ac)">وصلت للفيديو ${p.n+1}</small>`:''}</div></article>`};
 function gridHTML(a){
  const n=a.length;
  if(!n){if(!YS.ready||YS.busy)return empty('reel','جارٍ البحث عن قوائم التشغيل…','تظهر القوائم هنا فور اكتشافها');
@@ -618,7 +663,7 @@ function gridHTML(a){
  return`<div class="vm" style="margin:0 0 10px">${n} قائمة</div><div class="ypg">${a.slice(0,YS.show).map(card).join('')}</div>`+(n>YS.show?`<div class="mo"><button class="bt g" data-ymore>عرض المزيد</button></div>`:'')}
 function updGrid(){const g=$('#ypg');if(g&&view==='ypl'&&!YS.open&&!(YS.cat==='all'&&!YS.fav&&!YS.q.trim()))g.innerHTML=gridHTML(filt())}
 function stat(){
- const e=$('#ypst');if(!e)return;const p=YS.prog;
+ const e=$('#ypst');if(!e)return;const fbb=$('#yland [data-ycat="fav"]');if(fbb)fbb.innerHTML='♥ المفضلة'+favBd();const p=YS.prog;
  if(p){e.innerHTML=img('logo')+`<div style="flex:1">جارٍ جلب الحلقات… ${p.n} من ${p.T} قناة · ${LM.size} قائمة<div class="pb"><i style="width:${Math.round(p.n/Math.max(1,p.T)*100)}%"></i></div></div>`;return}
  const now=Date.now();let bad=0,last=0;CH.forEach(c=>{const m=MC.get(c[0]);if(m){if(m.rt>now)bad++;if(m.at>last)last=m.at}});
  e.innerHTML=last?`آخر تحديث ${ago(last)} · ${LM.size} قائمة${bad?` · تعذر جلب ${bad} قناة (ستُعاد المحاولة تلقائياً)`:''}`:''}
@@ -630,19 +675,20 @@ function vLst(){
  const top=inCat?`<div class="tb"><button class="ib" data-yhome aria-label="رجوع">${IC.back}</button><h2>${YS.fav?'♥ المفضلة':img(SEC[YS.cat].a)+E(SEC[YS.cat].n)}</h2>${re}</div>`:tbar('حلقات','reel',re);
  return top+`<div id="ypst" class="st"></div>`
  +`<input id="yq" class="in" type="search" placeholder="${inCat?'ابحث في هذه الصفحة':'ابحث في الحلقات أو اسم القناة'}" value="${E(YS.q)}" autocomplete="off">`
- +`<div id="yland" ${land?'':'hidden'}><div class="cg">${cats.map(k=>{const s=SEC[k];return`<button class="cc" data-ycat="${k}" style="--c:${s.c};--g1:${s.g[0]};--g2:${s.g[1]}">${img(s.a)}<span>${s.n}</span></button>`}).join('')}</div><div class="mo"><button class="bt g" data-ycat="fav">♥ المفضلة</button></div></div>`
+ +`<div id="yland" ${land?'':'hidden'}><div class="cg">${cats.map(k=>{const s=SEC[k];return`<button class="cc" data-ycat="${k}" style="--c:${s.c};--g1:${s.g[0]};--g2:${s.g[1]}">${img(s.a)}<span>${s.n}</span></button>`}).join('')}</div><div class="mo"><button class="bt g" data-ycat="fav">♥ المفضلة${favBd()}</button></div></div>`
  +`<div id="yres" ${land?'hidden':''}>`
  +(subs.length>1?`<div class="ch"><button data-ysub="all" class="${YS.sub==='all'?'on':''}">كل التصنيفات</button>${subs.map(s=>`<button data-ysub="${E(s)}" class="${YS.sub===s?'on':''}">${E(SUB[s]||s)}</button>`).join('')}</div>`:'')
  +`<select data-ysort aria-label="ترتيب" style="width:auto;margin:0 0 12px">${[['upd','الترتيب: آخر تحديث'],['az','الترتيب: الاسم'],['cnt','الترتيب: عدد الفيديوهات']].map(([v,n])=>`<option value="${v}" ${(Y().sort||'upd')===v?'selected':''}>${n}</option>`).join('')}</select>`
  +`<div id="ypg">${land?'':gridHTML(filt())}</div></div>`}
 const vrow=(v,pid,cur)=>{const d=POS()[v.i],T=(D.dur||{})[v.i],pc=d&&T?Math.min(100,Math.round(d/T*100)):0;
- return`<div class="yv${D.seen[v.i]?' sn':''}${cur?' cur':''}" data-yp="${E(pid)}|${v.idx}"><span class="ix">${v.idx+1}</span><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${E(v.i)}/mqdefault.jpg" alt="">${dur(v.d)?`<span class="ypn">${dur(v.d)}</span>`:''}${pc>2?`<i class="pr" style="width:${pc}%"></i>`:''}</div><div class="ytt">${E(v.t)}${cur?'<small style="color:var(--ac)">آخر ما وصلت إليه</small>':''}</div></div>`};
+ return`<div class="yv${D.seen[v.i]?' sn':''}${cur?' cur':''}" data-yp="${E(pid)}|${v.idx}"><span class="ix">${v.idx+1}</span><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${E(v.i)}/mqdefault.jpg" alt="">${dur(v.d)?`<span class="ypn">${dur(v.d)}</span>`:''}${pc>2?`<i class="pr" style="width:${pc}%"></i>`:''}</div><div class="ytt">${isNewV(pid,v.i)?'<b class="nwb">جديد</b>':''}${E(v.t)}${cur?'<small style="color:var(--ac)">آخر ما وصلت إليه</small>':''}</div></div>`};
 function vDet(){
  const pid=YS.open,l=LM.get(pid);if(!l){YS.open=null;return vLst()}
  const c=chm().get(l.h),arr=YS.vids[pid],g=PG(pid),p=PP()[pid],n=cnt(l);
  let h=`<div class="tb"><button class="ib" data-yback aria-label="رجوع">${IC.back}</button><h2 style="font-size:17px;line-height:1.5">${E(l.t)}</h2><button class="ib hb${FV()[pid]?' on':''}" data-yfv="${E(pid)}" aria-label="مفضلة">${IC.heart}</button></div>`;
  h+=`<div class="vm" style="margin:0 0 12px"><span>${E(c?c[1]:'')}</span>${n?`<i>|</i><span>${n} فيديو</span>`:''}${l.u?`<i>|</i><span>${ago(l.u)}</span>`:''}</div>`;
  if(!arr)return h+`<div class="st">${img('logo')}<div>جارٍ التحميل…</div></div>`;
+ {const nn=arr.filter(v=>isNewV(pid,v.i)).length;if(nn)h+=`<div class="fnw"><div>✨ ${nn} فيديو جديد في هذه القائمة</div><button class="bt g" data-ynwread>✓ تعليم الكل كمقروء</button></div>`}
  if(arr.length){
   h+=`<div class="ypa"><button class="bt" data-ystart>▶ ابدأ من البداية</button>${p&&!p.done?`<button class="bt g" data-yresume>⏯ استكمال من الفيديو ${p.n+1}</button>`:''}</div>`;
   h+=`<div class="row"><span>التشغيل المتتابع التلقائي</span><button class="tg${Y().next!==0?' on':''}" data-yauto role="switch" aria-checked="${Y().next!==0}"></button></div><div style="height:12px"></div>`}
@@ -657,12 +703,14 @@ const vYpl=()=>YS.open?vDet():vLst();
 function repaint(){if(P||view!=='ypl')return;YS.open?render():updGrid()}
 
 async function openPl(pid){
+ const f0=FV()[pid],hadNw=!!(f0&&f0.nw);touchFav(pid);
  YS.open=pid;YS.vshow=50;render();scrollTo(0,0);
  await loadVids(pid);if(YS.open===pid)render();
  const l=LM.get(pid);if(!l)return;
  if(l.cmp&&!(YS.vids[pid]||[]).length){l.cmp=0;PG(pid).done=false;PG(pid).tok=null;idbPut('lists',[l])}
  if(!l.cmp)more(pid);
- else if(l.n>0&&l.sn!==l.n&&Date.now()-(l.vat||0)>(+Y().ttl||72)*36e5)syncPl(pid)}
+ else if(l.n>0&&l.sn!==l.n&&(hadNw||Date.now()-(l.vat||0)>(+Y().ttl||72)*36e5))syncPl(pid);
+ snapFav(pid)}
 
 /* ---------- التشغيل المتتابع واستكمال المشاهدة ---------- */
 let CTX=null,ypGo=0;
@@ -672,6 +720,7 @@ async function ensure(pid,idx){
  while(arr.length<=idx&&!g.done&&t++<40){if(g.busy){await sleep(300);continue}await more(pid);if(g.err)break}
  return arr}
 function playV(pid,v){
+ {const ff=FV()[pid];if(ff&&ff.ids&&!ff.ids.includes(v.i))ff.ids.push(v.i)}
  const l=LM.get(pid)||{},c=chm().get(l.h)||[],o={i:v.i,t:v.t||'فيديو',p:Date.now(),c:c[1]||'',k:c[2]||'',s:c[3]||'',h:''},had=V.get(v.i);
  V.set(v.i,o);ypGo=1;CTX={pid,i:v.i,idx:v.idx||0};
  try{play(v.i)}finally{ypGo=0;had?V.set(v.i,had):V.delete(v.i)}
@@ -700,9 +749,14 @@ addEventListener('message',e=>{
  step(1,true)});
 
 /* ---------- المفضلة والإعدادات ---------- */
+function touchFav(pid){const f=FV()[pid];if(f&&f.nw){f.nw=0;save()}}
+async function snapFav(pid){
+ const f=FV()[pid],l=LM.get(pid);if(!f||f.ids||!l)return;
+ try{let arr=await loadVids(pid);if(!(l.cmp&&arr.length))arr=await ensure(pid,1e9);
+  const ff=FV()[pid];if(ff&&!ff.ids&&LM.get(pid)&&LM.get(pid).cmp&&arr.length){ff.ids=arr.map(v=>v.i);save()}}catch(e){}}
 function togFav(id){
  const f=FV(),l=LM.get(id);
- if(f[id]){delete f[id];toast('أزيلت القائمة من المفضلة')}else{if(!l)return;f[id]={t:l.t,h:l.h,th:l.th||'',n:cnt(l)};toast('أضيفت القائمة إلى المفضلة')}
+ if(f[id]){delete f[id];toast('أزيلت القائمة من المفضلة')}else{if(!l)return;f[id]={t:l.t,h:l.h,th:l.th||'',n:cnt(l)};toast('أضيفت القائمة إلى المفضلة');setTimeout(()=>snapFav(id),50)}
  save();document.querySelectorAll('[data-yfv="'+CSS.escape(id)+'"]').forEach(b=>b.classList.toggle('on',!!f[id]));
  if(YS.fav&&!YS.open)updGrid()}
 function showSet(){
@@ -723,7 +777,8 @@ document.addEventListener('click',e=>{
  const t=e.target,q=a=>t.closest('['+a+']');let x;
  if(x=q('data-yfv')){togFav(x.dataset.yfv);return}
  if(x=q('data-ypo')){openPl(x.dataset.ypo);return}
- if(q('data-yback')){YS.open=null;render();return}
+ if(q('data-ynwread')){const pid=YS.open,f=FV()[pid],arr=YS.vids[pid]||[];if(f&&f.ids){f.ids=[...new Set(f.ids.concat(arr.map(v=>v.i)))];save();render()}return}
+ if(q('data-yback')){touchFav(YS.open);YS.open=null;render();return}
  if(q('data-yhome')){YS.cat='all';YS.fav=false;YS.sub='all';YS.q='';YS.show=24;render();return}
  if(q('data-yset')){showSet();return}
  if(q('data-yre')){const n=CH.filter(c=>YS.cat==='all'||YS.fav||c[2]===YS.cat).length,go=()=>{CH.forEach(c=>{const m=MC.get(c[0]);if(m)m.rt=0});syncAll(true,YS.fav?'all':YS.cat)};n>40?ask('تحديث قوائم '+n+' قناة؟ قد يستهلك بعض البيانات.',go):go();return}
