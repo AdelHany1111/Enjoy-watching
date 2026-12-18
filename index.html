@@ -72,7 +72,10 @@ const getV=i=>V.get(i)||D.fav.concat(D.later,D.hist).find(x=>x.i===i);
 const has=(l,i)=>D[l].some(x=>x.i===i),pack=v=>({i:v.i,t:v.t,c:v.c,p:v.p,k:v.k});
 function flip(l,i){const v=getV(i);if(!v)return;const j=D[l].findIndex(x=>x.i===i);j>=0?D[l].splice(j,1):D[l].unshift(pack(v));save();toast(j>=0?'تمت الإزالة':l==='fav'?'أضيف إلى المفضلة':'أضيف إلى شاهد لاحقاً')}
 function ago(p){const s=(Date.now()-p)/1e3;if(s<3600)return'منذ '+Math.max(1,Math.floor(s/60))+' دقيقة';if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';if(s<2592e3)return'منذ '+Math.floor(s/86400)+' يوم';if(s<31536e3)return'منذ '+Math.floor(s/2592e3)+' شهر';return'منذ '+Math.floor(s/31536e3)+' سنة'}
-const card=v=>`<article class="vc${D.seen[v.i]?' sn':''}" data-i="${v.i}"><div class="th"><img loading="lazy" data-v src="https://i.ytimg.com/vi/${v.i}/mqdefault.jpg" alt=""></div><div class="vb"><h3>${esc(v.t)}</h3><div class="vm"><span style="color:#f33;width:24px">${IC.yt}</span><button class="hb${has('fav',v.i)?' on':''}" data-f="${v.i}" aria-label="مفضلة">${IC.heart}</button><span>${esc(v.c)}<i>|</i>${ago(v.p)}</span></div></div></article>`;
+const CE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',CS='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>',CP='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>',CB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.5L5.5 21V4.5a1 1 0 0 1 1-1z"/></svg>';
+const kf=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+'K':''+n;
+const card=v=>{const g=[SUB[v.s]||'',v.c].filter(Boolean).join(' • '),a=ago(v.p),vw=v.w!=null?`<span class="vw">${CE}<b>${kf(v.w)}</b><span>مشاهدة</span></span>`:`<span class="vw">${a}</span>`,rt=v.r?`<span class="vr">${CS}<b>${v.r.toFixed(1)}</b></span>`:(v.w!=null?`<span class="vr">${a}</span>`:'');
+return`<article class="vc${D.seen[v.i]?' sn':''}" data-i="${v.i}"><div class="th"><img loading="lazy" data-v src="https://i.ytimg.com/vi/${v.i}/mqdefault.jpg" alt=""></div><div class="vb"><h3>${esc(v.t)}</h3><div class="vg">${esc(g)}</div><div class="vs">${vw}${rt?'<i></i>'+rt:''}</div><p class="vd">${esc(v.d||v.c||'')}</p></div><div class="va"><span class="wn"><span>مشاهدة الآن</span>${CP}</span><button class="hb bk${has('fav',v.i)?' on':''}" data-f="${v.i}" aria-label="حفظ">${CB}</button></div></article>`};
 const empty=(a,t,s)=>`<div class="em">${img(a)}<b>${t}</b>${s}</div>`;
 const list=(a,e)=>a.length?a.map(card).join(''):e;
 const sorted=f=>[...V.values()].filter(f||(()=>1)).sort((a,b)=>b.p-a.p);
@@ -113,8 +116,8 @@ if(idle())render()}
 function play(i){const v=getV(i);if(!v)return;P=v;D.hist=D.hist.filter(x=>x.i!==i);D.hist.unshift(pack(v));D.hist.length=Math.min(D.hist.length,100);D.seen[i]=1;save();
 const sib=sorted(x=>x.h&&x.h===v.h&&x.i!==i),all=sorted(x=>x.h===v.h),ix=all.findIndex(x=>x.i===i);
 $('#pl').innerHTML=`<div class="pw"><div class="pt"><button data-x aria-label="إغلاق">${IC.x}</button><span>${esc(v.c)}</span></div><div class="fr"><iframe src="https://www.youtube-nocookie.com/embed/${i}?autoplay=1&rel=0&playsinline=1" allow="autoplay;encrypted-media;fullscreen;picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="pi"><h2>${esc(v.t)}</h2><div class="vm"><span>${esc(v.c)}<i>|</i>${ago(v.p)}</span></div>
-<div class="ac"><button data-pf="${i}" class="${has('fav',i)?'on':''}">${IC.heart}المفضلة</button><button data-pl="${i}" class="${has('later',i)?'on':''}">${IC.later}لاحقاً</button><button data-sh>${IC.share}مشاركة</button><a href="https://www.youtube.com/watch?v=${i}" target="_blank" rel="noopener">${IC.yt}يوتيوب</a></div>
-<div class="nt">إذا ظهر خطأ في التشغيل داخل التطبيق فاضغط «يوتيوب» لفتح الفيديو مباشرة.</div>${all.length>1?`<div class="pn"><button class="bt g" data-pp="${ix>0?all[ix-1].i:''}" ${ix>0?'':'disabled'}>الأحدث ←</button><button class="bt g" data-pp="${ix<all.length-1?all[ix+1].i:''}" ${ix<all.length-1?'':'disabled'}>→ الأقدم</button></div>`:''}
+<div class="ac"><button data-pf="${i}" class="${has('fav',i)?'on':''}">${IC.heart}المفضلة</button><button data-pl="${i}" class="${has('later',i)?'on':''}">${IC.later}لاحقاً</button><button data-sh>${IC.share}مشاركة</button><button data-chser><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M4 11h9M4 16h6"/><path d="M16 14l5 3-5 3z" fill="currentColor"/></svg>مسلسلات القناة</button></div>
+<div class="nt">إذا ظهر خطأ في التشغيل فجرّب إغلاق الفيديو وفتحه بعد قليل.</div>${all.length>1?`<div class="pn"><button class="bt g" data-pp="${ix>0?all[ix-1].i:''}" ${ix>0?'':'disabled'}>الأحدث ←</button><button class="bt g" data-pp="${ix<all.length-1?all[ix+1].i:''}" ${ix<all.length-1?'':'disabled'}>→ الأقدم</button></div>`:''}
 ${sib.length?`<div class="sh"><span>المزيد من القناة</span></div>${sib.slice(0,8).map(card).join('')}`:''}</div></div>`;
 if(!$('#pl').classList.contains('on'))history.pushState({p:1},'');$('#pl').classList.add('on');$('#pl').scrollTop=0;document.body.classList.add('lock')}
 function shut(){P=null;$('#pl').classList.remove('on');$('#pl').innerHTML='';document.body.classList.remove('lock');render()}
@@ -350,7 +353,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el
  if(d.pin3){if(S().pin){if(S().kids)return toast('أوقف وضع الأطفال أولاً');delete S().pin;sv();render()}else inp('رمز جديد','',v=>{S().pin=v;open=true;sv();render()})}
  if(d.kids){if(!S().pin)return toast('عيّن رمزاً سرياً أولاً');S().kids=!S().kids;sv();build();render()}
  if(d.kk){const a=S().kk||['anime','stories'];S().kk=a.includes(d.kk)?a.filter(x=>x!==d.kk):a.concat(d.kk);sv();build();render()}
- if(d.rand){const a=sorted(v=>!D.seen[v.i]);a.length?play(a[Math.random()*a.length|0].i):toast('شاهدت كل شيء')}
+ if(d.rand){const a=sorted(v=>!D.seen[v.i]&&(v.k==='anime'||v.k==='movies'));a.length?play(a[Math.random()*a.length|0].i):toast('شاهدت كل شيء')}
  if(d.tag){tag=d.tag;go('tag')}
  if(d.allch){const c=CH.find(x=>x[0]===d.allch);go(c[2]);chf=c[0];render()}
  if(d.playpl||d.shuf){queue=pl(d.playpl||d.shuf).map(v=>v.i);if(d.shuf)queue.sort(()=>Math.random()-.5);if(queue[0]){const q0=queue[0];play(q0)}}
@@ -391,6 +394,69 @@ build();render();
 .fr:-webkit-full-screen .ovr .fsx{display:inline-block}
 .fr:-webkit-full-screen{aspect-ratio:auto;width:100%;height:100%}
 .fr.pfs{position:fixed!important;inset:0;z-index:99999;width:100%;height:100%;aspect-ratio:auto}
+
+/* ===== الرئيسية: عناوين الأقسام وبطاقات البوستر ===== */
+.rh{display:flex;align-items:center;gap:10px;margin:24px 0 11px}
+.rh>span{font-size:19px;font-weight:800;line-height:1.3}
+.rh .rb{flex:none;width:5px;height:24px;border-radius:4px;background:linear-gradient(180deg,#a78bfa,#6d28d9);box-shadow:0 0 12px #7c3aedcc}
+.rh .rf{font-style:normal;font-size:21px;line-height:1;flex:none}
+.ra{margin-inline-start:auto;display:flex;align-items:center;gap:7px;height:30px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(180deg,#6d3ee0,#391b92);border:1px solid #8b6bf0;box-shadow:0 0 14px #6d3ee055,inset 0 1px 0 #ffffff24}
+.ra svg{width:15px;height:15px;flex:none}
+.prow{display:flex;align-items:flex-start;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:6px;padding:4px 6px 14px;margin:0 -6px -4px;scrollbar-width:none}
+.prow::-webkit-scrollbar{display:none}
+.pst{position:relative;flex:0 0 calc((100% - 18px)/3);aspect-ratio:268/327;border-radius:13px;overflow:hidden;isolation:isolate;cursor:pointer;scroll-snap-align:start;container-type:inline-size;background:#0a0918;border:1.5px solid #7556e8;box-shadow:0 6px 18px #0009,0 0 16px #6d3ee038;color:#fff;transition:transform .15s}
+.pst:active{transform:scale(.96)}.pst.sn{opacity:.62}.pst.gm{border-color:#ffd24a;box-shadow:0 6px 18px #0009,0 0 18px #ffc43a55}
+.pst>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.pst::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#08061c00 0%,#08061c00 40%,#08061c8c 66%,#08061cf2 100%)}
+.pst-b{position:absolute;top:4.5px;inset-inline-start:4.5px;display:flex;align-items:center;gap:.35em;padding:.3em .75em;border-radius:99px;background:linear-gradient(135deg,#7c3aed,#4c1d95);border:1px solid #a78bfa99;font-weight:800;font-size:9px;line-height:1.3;box-shadow:0 2px 10px #5b21b688}
+.pst-b svg{width:1.05em;height:1.05em;flex:none}
+.pst-i{position:absolute;inset-inline:0;bottom:0;padding:0 6px 6px;display:flex;flex-direction:column;gap:5px}
+.pst-i h3{font-size:11px;font-weight:800;line-height:1.4;text-align:center;text-shadow:0 2px 8px #000d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pst-m{display:flex;align-items:center;justify-content:space-between;direction:ltr;gap:4px}
+.pst-v{display:flex;align-items:center;gap:3px;min-width:0;overflow:hidden;white-space:nowrap;font-size:9px;color:#cdc8ee}
+.pst-v svg{width:1.4em;height:1.4em;flex:none;opacity:.85}.pst-v b{font-weight:600;color:#e8e4ff}
+.pst-p{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#8b5cf6,#5b21b6);border:1px solid #a78bfa;box-shadow:0 0 12px #7c3aedaa}
+.pst-p svg{width:46%;height:46%;margin-inline-start:6%}
+.pst-r{position:absolute;bottom:0;inset-inline-start:0;height:3px;background:#a78bfa;z-index:1}
+@supports (font-size:1cqw){
+.pst-b{top:4.5cqw;inset-inline-start:4.2cqw;font-size:max(9px,6cqw)}
+.pst-i{padding:0 5cqw 5cqw;gap:4.5cqw}
+.pst-i h3{font-size:max(11px,9.2cqw)}
+.pst-v{gap:1.8cqw;font-size:max(9px,6.2cqw)}
+.pst-p{width:max(22px,17cqw);height:max(22px,17cqw)}
+}
+
+/* ===== بطاقات الفيديو داخل الأقسام ===== */
+.vc{position:relative;container-type:inline-size;align-items:stretch;gap:2.2cqw;padding:9px 8px;margin-bottom:12px;border-radius:20px;border:1px solid #5a42b8;background:linear-gradient(135deg,#1c1740,#120f2a 60%,#16123a);box-shadow:0 8px 22px #0008,0 0 18px #6d3ee026,inset 0 1px 0 #ffffff12;color:#fff}
+.vc .th{position:relative;flex:0 0 34cqw;width:34cqw;aspect-ratio:auto;min-height:31cqw;align-self:stretch;margin:0;border-radius:15px;border:1.5px solid #7556e8;box-shadow:0 0 12px #6d3ee055}
+.vc .vb{flex:1;min-width:0;justify-content:center;gap:1.8cqw;padding:1px 2px;display:flex;flex-direction:column}
+.vc .vb h3{font-size:15px;font-size:max(13px,4.3cqw);font-weight:800;line-height:1.35;display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere;color:#fff}
+.vc .vg,.vc .vd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc .vg{font-size:11px;font-size:max(10px,3.1cqw);color:#cfcbe8;font-weight:600}
+.vc .vs{display:flex;align-items:center;gap:1.8cqw;font-size:10.5px;font-size:max(10px,3cqw);color:#d9d5f2;white-space:nowrap;min-width:0}
+.vc .vs i{width:1px;height:1.2em;background:#ffffff33;flex:none}
+.vc .vw,.vc .vr{display:flex;align-items:center;gap:1cqw;min-width:0}
+.vc .vs svg{width:1.35em;height:1.35em;flex:none}.vc .vw svg{opacity:.85}.vc .vr svg{color:#ffc43a}.vc .vs b{font-weight:700;color:#fff}
+.vc .vd{font-size:10px;font-size:max(9.5px,2.9cqw);color:#bdb9dc;margin:0}
+.vc .va{flex:0 0 25cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw}
+.vc .wn{display:flex;align-items:center;justify-content:center;gap:1.4cqw;width:100%;height:max(26px,8cqw);border-radius:999px;font-size:11px;font-size:max(10px,3.1cqw);font-weight:800;color:#fff;white-space:nowrap;background:linear-gradient(180deg,#7a3df0,#3d1a9c);border:1px solid #9b7dfa;box-shadow:0 0 14px #6d3ee077,inset 0 1px 0 #ffffff30}
+.vc .wn svg{width:1.25em;height:1.25em;flex:none}
+.vc .bk{width:max(26px,8cqw);height:max(26px,8cqw);border-radius:50%;display:grid;place-items:center;color:#fff;background:#ffffff10;border:1px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff14}
+.vc .bk svg{width:60%;height:60%}.vc .bk.on{background:#6d3ee0;border-color:#a78bfa;color:#fff}.vc .bk.on svg{fill:currentColor}
+.vc .v5{display:none}.vc.pk{border-radius:20px}
+.big .vc{display:flex}.big .vc .th{width:34cqw;margin:0}
+/* بطاقة بصورة علوية كاملة */
+.vc{flex-direction:column;gap:3cqw;padding:8px 8px 10px}
+.vc .th,.big .vc .th{flex:none;width:100%;aspect-ratio:16/9;min-height:0;align-self:auto;background:#0a0918}
+.vc .th img{object-fit:contain}
+.vc .vb{flex:none;gap:1.8cqw;padding:0 3px}
+.vc .vb h3{font-size:15px;font-size:max(14px,4.6cqw)}
+.vc .vg{font-size:11px;font-size:max(11px,3.3cqw)}
+.vc .vs{font-size:11px;font-size:max(11px,3.2cqw)}
+.vc .vd{font-size:10.5px;font-size:max(10.5px,3.1cqw)}
+.vc .va{flex:none;width:100%;flex-direction:row;justify-content:stretch;gap:2.6cqw}
+.vc .wn{flex:1;width:auto;height:max(34px,10.5cqw);font-size:12px;font-size:max(12px,3.7cqw)}
+.vc .bk{flex:none;width:max(34px,10.5cqw);height:max(34px,10.5cqw)}
 .nwb{display:inline-block;background:linear-gradient(135deg,#ff3d71,#ff8a00);color:#fff;font:800 10px/1.5 sans-serif;padding:1px 8px;border-radius:999px;margin-inline-start:6px;vertical-align:middle;font-style:normal;white-space:nowrap}
 .ynw{position:absolute;top:8px;inset-inline-end:8px;background:linear-gradient(135deg,#ff3d71,#ff8a00);color:#fff;font:800 11px sans-serif;padding:3px 10px;border-radius:999px;box-shadow:0 2px 10px #ff3d7188;z-index:1}
 .fnw{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cd);border:1.5px solid var(--bd);border-radius:16px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:700}
@@ -403,8 +469,8 @@ const S=()=>D.set,HOT='UCSc68SZu_x7CLeCYj1Tyx2g',fo=()=>D.fol||(D.fol={});
 if((S().delCh||[]).length||(S().myCh||[]).length){S().delCh=[];S().myCh=[];save();location.reload()}
 const hm=v=>v.k!=='news'&&v.k!=='pods',fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' مليون':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+' ألف':''+n;
 // عدد المشاهدات من خلاصة RSS
-parseX=function(t){const d=new DOMParser().parseFromString(t,'text/xml');return[...d.getElementsByTagName('entry')].map(e=>{const i=((nm(e,'videoId')||nm(e,'id')||{}).textContent||'').split(':').pop(),ti=(nm(e,'title')||{}).textContent||'فيديو جديد',p=Date.parse((nm(e,'published')||{}).textContent||''),s=nm(e,'statistics'),w=s?+s.getAttribute('views'):NaN;return i?{i,t:ti,p:isNaN(p)?0:p,w:isNaN(w)?null:w}:null}).filter(Boolean)};
-const b5=build;build=function(){b5();CH.forEach(([h])=>(F[h]||[]).forEach(x=>{const v=V.get(x.i);if(v&&x.w!=null)v.w=x.w}))};
+parseX=function(t){const d=new DOMParser().parseFromString(t,'text/xml');return[...d.getElementsByTagName('entry')].map(e=>{const i=((nm(e,'videoId')||nm(e,'id')||{}).textContent||'').split(':').pop(),ti=(nm(e,'title')||{}).textContent||'فيديو جديد',p=Date.parse((nm(e,'published')||{}).textContent||''),s=nm(e,'statistics'),w=s?+s.getAttribute('views'):NaN,sr=nm(e,'starRating'),ra=sr?+sr.getAttribute('average'):NaN,de=((nm(e,'description')||{}).textContent||'').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim().slice(0,80);return i?{i,t:ti,p:isNaN(p)?0:p,w:isNaN(w)?null:w,r:ra>0?Math.round(ra*20)/10:null,d:de}:null}).filter(Boolean)};
+const b5=build;build=function(){b5();CH.forEach(([h])=>(F[h]||[]).forEach(x=>{const v=V.get(x.i);if(v){if(x.w!=null)v.w=x.w;if(x.r!=null)v.r=x.r;if(x.d)v.d=x.d}}))};
 // التحديث الصامت في الخلفية
 let RT=null;
 const stat=()=>{const e=$('#rs5');if(e&&RT)e.textContent=`تم فحص ${RT.n} من ${RT.T}`};
@@ -427,25 +493,31 @@ const folBtn=h=>`<button class="bt g fb${fo()[h]?' on':''}" data-fol5="${h}">${f
 const fcn=h=>fsum()[h]||0;
 const chList=()=>`<input class="in" id="fq5" placeholder="ابحث عن قناة" value="${esc(fq)}">`+Object.keys(SEC).map(k=>{const cs=CH.filter(c=>c[2]===k&&(!fq||c[1].toLowerCase().includes(fq.toLowerCase())));return cs.length?`<div class="sh"><span>${SEC[k].n}</span></div>`+cs.map(c=>`<div class="row"><span>${esc(c[1])}${fo()[c[0]]&&fcn(c[0])?` <b class="nwb">${fcn(c[0])} جديد</b>`:''}</span>${folBtn(c[0])}</div>`).join(''):''}).join('');
 const vFol=()=>{const hs=Object.keys(fo()).filter(h=>fo()[h]),a=sorted(v=>fo()[v.h]&&vis(v)),m=fsum(),ks=Object.keys(m),nn=ks.reduce((t,h)=>t+m[h],0),nm=h=>{const c=CH.find(x=>x[0]===h);return c?c[1]:h};return tbar('متابعاتي','logo')+`<div class="ch"><button class="${fm?'':'on'}" data-fm="0">فيديوهات المتابعة (${hs.length})${nn?` <b class="nwb">${nn} جديد</b>`:''}</button><button class="${fm?'on':''}" data-fm="1">اختيار القنوات</button></div>`+(fm?chList():(nn?`<div class="fnw"><div>✨ ${nn} فيديو جديد من ${ks.length} قناة<small>${ks.map(h=>esc(nm(h))+' ('+m[h]+')').join(' · ')}</small></div><button class="bt g" data-fread>✓ تعليم الكل كمقروء</button></div>`:'')+list(a.slice(0,page),empty('castle',hs.length?'لا توجد فيديوهات بعد':'لا تتابع أي قناة','اضغط «اختيار القنوات» وتابع قنواتك المفضلة'))+more(a.length,page))};
-const vRec=()=>{const a=sorted(v=>hm(v)&&vis(v));return tbar('مضاف حديثاً','logo')+list(a.slice(0,page),empty('reel','لا توجد فيديوهات','جارٍ التجهيز'))+more(a.length,page)};
-const vs5=vSec;vSec=k=>k==='fol'?vFol():k==='rec'?vRec():vs5(k);
+const vRec=()=>{const a=sorted(v=>hm(v)&&vis(v));return tbar('أحدث الإضافات','logo')+list(a.slice(0,page),empty('reel','لا توجد فيديوهات','جارٍ التجهيز'))+more(a.length,page)};
+const vTop=()=>{const a=sorted(v=>hm(v)&&vis(v)&&v.w!=null).sort((x,y)=>y.w-x.w);return tbar('الأكثر مشاهدة','logo')+list(a.slice(0,page),empty('reel','لا توجد فيديوهات','جارٍ التجهيز'))+more(a.length,page)};
+const vs5=vSec;vSec=k=>k==='fol'?vFol():k==='rec'?vRec():k==='top'?vTop():vs5(k);
 // الرئيسية
-const row=(t,a,go,n)=>a.length?`<div class="sh">${IC.play}<span>${t}</span></div><div class="hs">${a.map(card).join('')}</div>`+(go?`<div class="mo"><button class="bt mb" data-go="${go}"><span>عرض المزيد${n?' · '+n+' فيديو':''}</span><b>←</b></button></div>`:''):'';
-vHome=function(){const ok=v=>hm(v)&&vis(v),all=sorted(ok),ct=Object.keys(D.pos||{}).map(i=>V.get(i)).filter(Boolean).slice(-6).reverse(),fv=sorted(v=>fo()[v.h]&&vis(v)),an=sorted(v=>v.k==='anime'&&vis(v)),mv=sorted(v=>v.k==='movies'&&vis(v));
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',PLY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>',STR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>',ARW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg>';
+const sFmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+'K':''+n;
+const pcard=(v,nw0)=>{const nw=Date.now()-v.p<864e5;const T=(D.dur||{})[v.i],p=(D.pos||{})[v.i],pr=T&&p?Math.min(100,p/T*100):0;
+return`<article class="pst${D.seen[v.i]?' sn':''}${v.h===HOT?' gm':''}" data-i="${v.i}" tabindex="0" role="button" aria-label="${esc(v.t)}"><img loading="lazy" data-v src="https://i.ytimg.com/vi/${v.i}/mqdefault.jpg" alt="">${nw?`<span class="pst-b"><span>جديد</span>${STR}</span>`:''}<div class="pst-i"><h3>${esc(v.t)}</h3><div class="pst-m"><span class="pst-v">${v.w!=null?`${EYE}<b>${sFmt(v.w)}</b><span>مشاهدة</span>`:`<span>${ago(v.p)}</span>`}</span><span class="pst-p">${PLY}</span></div></div>${pr>2?`<i class="pst-r" style="width:${pr}%"></i>`:''}</article>`};
+const row=(t,a,go,o)=>{o=o||{};return a.length?`<div class="rh">${o.fire?'<i class="rf">🔥</i>':'<i class="rb"></i>'}<span>${t}</span>${go?`<button class="ra" data-go="${go}"><span>عرض الكل</span>${ARW}</button>`:''}</div><div class="prow">${a.map(v=>pcard(v,o.nw)).join('')}</div>`:''};
+vHome=function(){const ok=v=>hm(v)&&vis(v),all=sorted(ok),ct=Object.keys(D.pos||{}).map(i=>V.get(i)).filter(Boolean).slice(-6).reverse(),fv=sorted(v=>fo()[v.h]&&vis(v)),an=sorted(v=>v.k==='anime'&&vis(v)),mv=sorted(v=>v.k==='movies'&&vis(v)),tp=sorted(v=>ok(v)&&v.w!=null).sort((x,y)=>y.w-x.w);
 return`<header class="hero"><div class="strip"></div>${img('logo')}<div><h1>مشاهدة ممتعة</h1><p>كل ما تحب مشاهدته في مكان واحد</p></div><div class="ha"><button class="ib" data-go="lib" aria-label="المحفوظات">${img('chest')}</button><button class="ib" data-go="set" aria-label="الإعدادات">${img('palette')}</button></div></header>
 <label class="sb">${IC.s}<input id="q" type="search" placeholder="ابحث عن فيديو..." value="${esc(q)}" autocomplete="off"></label><div id="hm" ${q?'hidden':''}><div class="cg">${Object.keys(SEC).map(k=>{const s=SEC[k];return`<button class="cc" data-go="${k}" style="--c:${s.c};--g1:${s.g[0]};--g2:${s.g[1]}">${img(s.a)}<span>${s.n}</span></button>`}).join('')}</div>
-${all.length?row('مضاف حديثاً',all.slice(0,6),'rec',all.length)+row('تابع المشاهدة',ct)+row('من قنواتك المتابَعة',fv.slice(0,6),'fol',fv.length)+row('ملخصات أنمي',an.slice(0,6),'anime',an.length)+row('ملخصات أفلام',mv.slice(0,6),'movies',mv.length):empty('reel','جارٍ تجهيز المحتوى…','سيظهر المحتوى خلال لحظات')}
+${all.length?row('أحدث الإضافات',all.slice(0,6),'rec',{nw:1})+row('الأكثر مشاهدة',tp.slice(0,6),'top',{fire:1})+row('تابع المشاهدة',ct)+row('من قنواتك المتابَعة',fv.slice(0,6),'fol')+row('ملخصات أنمي',an.slice(0,6),'anime')+row('ملخصات أفلام',mv.slice(0,6),'movies'):empty('reel','جارٍ تجهيز المحتوى…','سيظهر المحتوى خلال لحظات')}
 <div class="mo"><button class="bt g" data-rand="1">🎲 فاجئني</button></div><i id="hend" hidden></i></div><div id="res" ${q?'':'hidden'}></div>`};
 // زخارف البطاقات: مشاهدات، جديد، علامة التميز
 const deco=()=>document.querySelectorAll('.vc:not([data-d5])').forEach(c=>{c.dataset.d5=1;const v=getV(c.dataset.i);if(!v)return;const th=c.querySelector('.th'),g=v.h===HOT;
-if(c.classList.contains('nw')&&Date.now()-v.p<6048e5)th.insertAdjacentHTML('beforeend','<span class="nb">جديد</span>');
-else if(fnew(v))th.insertAdjacentHTML('beforeend','<span class="nb">جديد</span>');
+if(Date.now()-v.p<864e5)th.insertAdjacentHTML('beforeend','<span class="nb">جديد</span>');
 if(g){c.classList.add('gm');th.insertAdjacentHTML('beforeend','<span class="gb">★ رائع</span>')}
 const t=c.querySelector('h3');if(t&&(v.w!=null||g))t.insertAdjacentHTML('afterend',`<div class="v5">${v.w!=null?'<span>👁 '+fmt(v.w)+' مشاهدة</span>':''}${g?'<b>★★★★★ مميز</b>':''}</div>`)});
 new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});
-const homeBd=()=>{if(view!=='home')return;const s=[...document.querySelectorAll('#main .sh span')].find(x=>x.textContent.trim().startsWith('من قنواتك المتابَعة'));if(!s||s.querySelector('.nwb'))return;let n=0;V.forEach(v=>{if(fnew(v))n++});if(n)s.insertAdjacentHTML('beforeend',`<b class="nwb">${n} جديد</b>`)};
+const homeBd=()=>{if(view!=='home')return;const s=[...document.querySelectorAll('#main .rh>span')].find(x=>x.textContent.trim().startsWith('من قنواتك المتابَعة'));if(!s||s.querySelector('.nwb'))return;let n=0;V.forEach(v=>{if(fnew(v))n++});if(n)s.insertAdjacentHTML('beforeend',`<b class="nwb">${n} جديد</b>`)};
 new MutationObserver(homeBd).observe(document.body,{childList:true,subtree:true});
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>';
+document.addEventListener('click',e=>{const x=e.target.closest('.pst[data-i]');if(x)play(x.dataset.i)});
+document.addEventListener('keydown',e=>{const x=e.target;if((e.key==='Enter'||e.key===' ')&&x.classList&&x.classList.contains('pst')){e.preventDefault();play(x.dataset.i)}});
 const r5=render;render=function(){r5();
 if(!S().kids)$('#nv').insertAdjacentHTML('beforeend',`<button data-go="fol" class="${view==='fol'?'on':''}">${STAR}<span>متابعاتي</span></button>`);
 if(view==='home'){const h=$('#hm');if(h){let keep=false;const x=[...h.children];x.slice(x.indexOf($('#hend'))+1).forEach(e=>{if(e.matches('.sh'))keep=e.textContent.includes('وسومك');if(!(keep&&(e.matches('.sh')||e.matches('.ch'))))e.remove()})}}
@@ -513,7 +585,7 @@ const S=()=>D.set,Y=()=>{const s=S();return s.yp||(s.yp={next:1,ttl:72,sort:'upd
 const FV=()=>D.ypf||(D.ypf={}),PP=()=>D.ypp||(D.ypp={}),POS=()=>D.pos||(D.pos={});
 const E=esc,enc=encodeURIComponent,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-const YS={open:null,cat:'all',sub:'all',fav:false,q:'',show:24,vshow:50,ready:false,busy:false,prog:null,vids:{},pg:{},autoAt:0};
+const YS={open:null,ch:'',chl:0,cat:'all',sub:'all',fav:false,q:'',show:24,vshow:50,ready:false,busy:false,prog:null,vids:{},pg:{},autoAt:0};
 const LM=new Map(),MC=new Map(),PG=id=>YS.pg[id]||(YS.pg[id]={});
 const chm=()=>{const m=new Map();CH.forEach(c=>m.set(c[0],c));return m};
 let db=null;
@@ -649,7 +721,7 @@ const isNewV=(pid,i)=>{const f=FV()[pid];return !!(f&&f.ids&&f.ids.length&&!f.id
 const favBd=()=>{let n=0;Object.keys(FV()).forEach(id=>{const l=LM.get(id);if(l&&favNew(l))n++});return n?` <b class="nwb">${n} جديد</b>`:''};
 function filt(){
  const m=chm(),t=norm(YS.q),kids=S().kids,kk=S().kk||['anime','stories'],srt=Y().sort||'upd',a=[];
- LM.forEach(l=>{const c=m.get(l.h);if(!c)return;if(kids&&!kk.includes(c[2]))return;if(YS.fav&&!FV()[l.id])return;if(YS.cat!=='all'&&c[2]!==YS.cat)return;if(YS.sub!=='all'&&c[3]!==YS.sub)return;if(t&&!norm(l.t+' '+c[1]).includes(t))return;a.push(l)});
+ LM.forEach(l=>{const c=m.get(l.h);if(!c)return;if(YS.ch&&l.h!==YS.ch)return;if(kids&&!kk.includes(c[2]))return;if(YS.fav&&!FV()[l.id])return;if(YS.cat!=='all'&&c[2]!==YS.cat)return;if(YS.sub!=='all'&&c[3]!==YS.sub)return;if(t&&!norm(l.t+' '+c[1]).includes(t))return;a.push(l)});
  if(srt==='az')a.sort((x,y)=>String(x.t).localeCompare(String(y.t),'ar'));
  else if(srt==='cnt')a.sort((x,y)=>cnt(y)-cnt(x)||(x.o||0)-(y.o||0));
  else a.sort((x,y)=>(y.u||0)-(x.u||0)||(x.o||0)-(y.o||0));
@@ -658,10 +730,11 @@ const card=l=>{const c=chm().get(l.h),p=PP()[l.id],n=cnt(l),im=thumb(l);
  return`<article class="ypc" data-ypo="${E(l.id)}"><div class="th">${im?`<img loading="lazy" src="${E(im)}" alt="">`:''}${favNew(l)?`<span class="ynw">جديد · +${favNew(l)}</span>`:''}<span class="ypn">${n?'▶ '+n:'قائمة'}</span><button class="ypf hb${FV()[l.id]?' on':''}" data-yfv="${E(l.id)}" aria-label="مفضلة">${IC.heart}</button></div><div class="ypb"><div class="ytt">${E(l.t)}</div><small>${E(c?c[1]:'')}</small>${p&&p.done?'<small style="color:var(--ac)">✓ اكتملت</small>':p?`<small style="color:var(--ac)">وصلت للفيديو ${p.n+1}</small>`:''}</div></article>`};
 function gridHTML(a){
  const n=a.length;
- if(!n){if(!YS.ready||YS.busy)return empty('reel','جارٍ البحث عن قوائم التشغيل…','تظهر القوائم هنا فور اكتشافها');
+ if(!n){if(YS.ch)return YS.chl||!YS.ready?empty('reel','جارٍ جلب مسلسلات القناة…','قد يستغرق ذلك بضع ثوانٍ'):empty('castle','لا توجد قوائم تشغيل عامة لهذه القناة','جرّب لاحقاً أو افتح قناة أخرى');
+  if(!YS.ready||YS.busy)return empty('reel','جارٍ البحث عن قوائم التشغيل…','تظهر القوائم هنا فور اكتشافها');
   return(YS.q||YS.cat!=='all'||YS.fav)?empty('castle','لا توجد نتائج','جرّب كلمة أخرى أو غيّر التصنيف'):empty('reel','لا توجد قوائم تشغيل عامة بعد','لم نعثر على قوائم لقنواتك حتى الآن. اضغط زر التحديث أو جرّب لاحقاً.')}
  return`<div class="vm" style="margin:0 0 10px">${n} قائمة</div><div class="ypg">${a.slice(0,YS.show).map(card).join('')}</div>`+(n>YS.show?`<div class="mo"><button class="bt g" data-ymore>عرض المزيد</button></div>`:'')}
-function updGrid(){const g=$('#ypg');if(g&&view==='ypl'&&!YS.open&&!(YS.cat==='all'&&!YS.fav&&!YS.q.trim()))g.innerHTML=gridHTML(filt())}
+function updGrid(){const g=$('#ypg');if(g&&view==='ypl'&&!YS.open&&!(YS.cat==='all'&&!YS.fav&&!YS.ch&&!YS.q.trim()))g.innerHTML=gridHTML(filt())}
 function stat(){
  const e=$('#ypst');if(!e)return;const fbb=$('#yland [data-ycat="fav"]');if(fbb)fbb.innerHTML='♥ المفضلة'+favBd();const p=YS.prog;
  if(p){e.innerHTML=img('logo')+`<div style="flex:1">جارٍ جلب الحلقات… ${p.n} من ${p.T} قناة · ${LM.size} قائمة<div class="pb"><i style="width:${Math.round(p.n/Math.max(1,p.T)*100)}%"></i></div></div>`;return}
@@ -670,9 +743,9 @@ function stat(){
 function vLst(){
  const kk=S().kk||['anime','stories'],cats=Object.keys(SEC).filter(k=>CH.some(c=>c[2]===k)&&(!S().kids||kk.includes(k))),
   subs=YS.cat==='all'?[]:[...new Set(CH.filter(c=>c[2]===YS.cat&&c[3]).map(c=>c[3]))],
-  inCat=YS.cat!=='all'||YS.fav,land=!inCat&&!YS.q,
+  inCat=YS.cat!=='all'||YS.fav||!!YS.ch,land=!inCat&&!YS.q,
   re=`<button class="ib" data-yre aria-label="تحديث">${IC.re}</button><button class="ib" data-yset aria-label="إعدادات">⚙</button>`;
- const top=inCat?`<div class="tb"><button class="ib" data-yhome aria-label="رجوع">${IC.back}</button><h2>${YS.fav?'♥ المفضلة':img(SEC[YS.cat].a)+E(SEC[YS.cat].n)}</h2>${re}</div>`:tbar('حلقات','reel',re);
+ const top=inCat?`<div class="tb"><button class="ib" data-yhome aria-label="رجوع">${IC.back}</button><h2>${YS.ch?img('logo')+'مسلسلات '+E((chm().get(YS.ch)||[0,'القناة'])[1]):YS.fav?'♥ المفضلة':img(SEC[YS.cat].a)+E(SEC[YS.cat].n)}</h2>${re}</div>`:tbar('حلقات','reel',re);
  return top+`<div id="ypst" class="st"></div>`
  +`<input id="yq" class="in" type="search" placeholder="${inCat?'ابحث في هذه الصفحة':'ابحث في الحلقات أو اسم القناة'}" value="${E(YS.q)}" autocomplete="off">`
  +`<div id="yland" ${land?'':'hidden'}><div class="cg">${cats.map(k=>{const s=SEC[k];return`<button class="cc" data-ycat="${k}" style="--c:${s.c};--g1:${s.g[0]};--g2:${s.g[1]}">${img(s.a)}<span>${s.n}</span></button>`}).join('')}</div><div class="mo"><button class="bt g" data-ycat="fav">♥ المفضلة${favBd()}</button></div></div>`
@@ -772,14 +845,18 @@ function showSet(){
 const addFav=id=>{const f=FV()[id];if(f&&!LM.has(id))LM.set(id,{id,t:f.t,h:f.h,th:f.th,n:f.n||0,u:0,o:9999,fav0:1})};
 
 /* ---------- ربط الأحداث ---------- */
-document.addEventListener('click',e=>{if(e.target.closest('#nv [data-go="ypl"]')){YS.open=null;YS.cat='all';YS.fav=false;YS.sub='all';YS.q=''}},true);
+document.addEventListener('click',e=>{if(e.target.closest('#nv [data-go="ypl"]')){YS.open=null;YS.ch='';YS.from=null;YS.cat='all';YS.fav=false;YS.sub='all';YS.q=''}},true);
 document.addEventListener('click',e=>{
  const t=e.target,q=a=>t.closest('['+a+']');let x;
+ if(q('data-chser')){const c=(P&&P.h&&chm().get(P.h))||(P&&CH.find(z=>z[1]===P.c));if(!c){toast('تعذر تحديد قناة هذا الفيديو');return}
+  YS.from=P?{v:Object.assign({},P),view:view}:null;shut();YS.open=null;YS.ch=c[0];YS.cat='all';YS.fav=false;YS.sub='all';YS.q='';YS.show=24;go('ypl');
+  const m=MC.get(c[0]);if(!m||Date.now()-(m.at||0)>216e5){YS.chl=1;doCh(c).catch(()=>{}).then(()=>{YS.chl=0;if(view==='ypl'&&!YS.open&&YS.ch===c[0])updGrid()});updGrid()}
+  return}
  if(x=q('data-yfv')){togFav(x.dataset.yfv);return}
  if(x=q('data-ypo')){openPl(x.dataset.ypo);return}
  if(q('data-ynwread')){const pid=YS.open,f=FV()[pid],arr=YS.vids[pid]||[];if(f&&f.ids){f.ids=[...new Set(f.ids.concat(arr.map(v=>v.i)))];save();render()}return}
  if(q('data-yback')){touchFav(YS.open);YS.open=null;render();return}
- if(q('data-yhome')){YS.cat='all';YS.fav=false;YS.sub='all';YS.q='';YS.show=24;render();return}
+ if(q('data-yhome')){const f=YS.ch&&YS.from;YS.ch='';YS.from=null;YS.cat='all';YS.fav=false;YS.sub='all';YS.q='';YS.show=24;if(f){go(f.view);if(!getV(f.v.i))V.set(f.v.i,f.v);play(f.v.i);return}render();return}
  if(q('data-yset')){showSet();return}
  if(q('data-yre')){const n=CH.filter(c=>YS.cat==='all'||YS.fav||c[2]===YS.cat).length,go=()=>{CH.forEach(c=>{const m=MC.get(c[0]);if(m)m.rt=0});syncAll(true,YS.fav?'all':YS.cat)};n>40?ask('تحديث قوائم '+n+' قناة؟ قد يستهلك بعض البيانات.',go):go();return}
  if(x=q('data-ycat')){const v=x.dataset.ycat;YS.fav=v==='fav';YS.cat=YS.fav?'all':v;YS.sub='all';YS.show=24;render();return}
@@ -796,7 +873,7 @@ document.addEventListener('click',e=>{
  if(q('data-yretry')){const g=PG(YS.open);g.err='';g.syn=0;LM.get(YS.open)&&LM.get(YS.open).cmp?syncPl(YS.open):more(YS.open);return}
 });
 document.addEventListener('change',e=>{if(e.target.matches('[data-ysort]')){Y().sort=e.target.value;save();YS.show=24;updGrid()}});
-let qt=0;document.addEventListener('input',e=>{if(e.target.id==='yq'){clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>{YS.q=v;YS.show=24;const land=YS.cat==='all'&&!YS.fav&&!v.trim(),a=$('#yland'),r=$('#yres');if(a)a.hidden=!land;if(r)r.hidden=land;updGrid()},150)}});
+let qt=0;document.addEventListener('input',e=>{if(e.target.id==='yq'){clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>{YS.q=v;YS.show=24;const land=YS.cat==='all'&&!YS.fav&&!YS.ch&&!v.trim(),a=$('#yland'),r=$('#yres');if(a)a.hidden=!land;if(r)r.hidden=land;updGrid()},150)}});
 
 /* ---------- دمج مع التطبيق (دون استبدال أي وظيفة) ---------- */
 const NAVI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M4 11h9M4 16h6"/><path d="M16 14l5 3-5 3z" fill="currentColor"/></svg>';
@@ -816,8 +893,8 @@ const r9=render;render=function(){
  if(n)n.querySelectorAll('[data-go]').forEach(b=>{if(SEC[b.dataset.go])b.remove()});
  if(view==='ypl'){stat();attachObs();autoSync()}};
 /* إخفاء أي فيديو عنوانه «حلقة/الحلقة» من الأقسام العادية (الحلقات تظهر في قسم «حلقات» فقط) */
-const EP=/حلق[ةه]/;
-const b9=build;build=function(){b9();V.forEach((v,i)=>{if(EP.test(v.t||''))V.delete(i)})};
+const EP=/حلق[ةه]|حكاي[ةه]/,RV=/^[^\p{L}\p{N}]*مراجع[ةه](?![\p{L}])/u;
+const b9=build;build=function(){b9();V.forEach((v,i)=>{if(EP.test(v.t||'')||RV.test(v.t||''))V.delete(i)})};
 build();
 addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='ypl')autoSync()});
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -848,5 +925,238 @@ nav div{overflow-x:auto;scrollbar-width:none}nav div::-webkit-scrollbar{display:
  YS.ready=true;if(view==='ypl'&&!P)render()})();
 })();
 
+</script>
+<style>
+/* ===== متتبع المشاهدة المتقدم ===== */
+.wtp{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:14px}
+.wth{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:14px}
+.wch{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.7;background:#0003;color:var(--wc);border:1px solid var(--wc);white-space:nowrap}
+.wtstrip{direction:ltr;height:8px;border-radius:6px;background:var(--bd);margin-bottom:10px}
+.wtg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wtg>div{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;min-width:0}
+.wtg small{display:block;color:var(--mu);font-size:11px}
+.wtg b{display:block;font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.wtg .w2{grid-column:1/-1}
+.wcc{position:absolute;bottom:7px;inset-inline-start:6px;z-index:2;background:#000c;color:#fff;font-size:10.5px;padding:1px 8px;border-color:var(--wc)}
+.pst>.wcc{bottom:auto;top:5px;inset-inline-start:auto;inset-inline-end:5px;font-size:9px;padding:1px 6px}
+.wbar{position:absolute;inset-inline:0;bottom:0;height:4px;background:#0009;z-index:2;display:flex}
+.wbar i{display:block;height:100%}
+.wd .pr,.wd .pst-r{display:none}
+.wts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.wts4>div{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center;min-width:0}
+.wts4 b{display:block;font-size:14px;overflow-wrap:anywhere}
+.wts4 small{color:var(--mu);font-size:10.5px}
+.wtc{background:var(--cd);border:1.5px solid var(--bd);border-radius:18px;padding:8px;margin-bottom:12px}
+.wtt{display:flex;gap:10px}
+.wtt .th{flex:0 0 40%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;background:#0a0918}
+.wtt .th img{width:100%;height:100%;object-fit:cover;display:block}
+.wtb{flex:1;min-width:0}
+.wtb h3{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wtm{font-size:12px;color:var(--mu);margin-top:3px}
+.wtc .wtstrip{margin:10px 0 6px}
+.wtsum{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin:0 2px 8px}
+.wtsum b{color:var(--ac)}
+.wtact{display:flex;gap:6px}
+.wtact .bt{padding:9px 10px;font-size:13px;flex:1}
+.wtact .bt:first-child{flex:2}
+.wtc .wtg{margin-top:10px}
+.wte,.wta{display:flex;align-items:center;gap:12px;width:100%;background:var(--cd);border:1.5px solid var(--bd);border-radius:16px;padding:12px 14px;margin:12px 0 0;text-align:start}
+.wte{padding:6px 8px;gap:6px}
+.wtm1{flex:1;display:flex;align-items:center;gap:12px;text-align:start;padding:6px;min-width:0}
+.wtdel{flex:none;width:42px;height:42px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);font-size:18px}
+.wte span,.wta>span{font-size:24px}.wtm1>div,.wta>div{flex:1;min-width:0}.wte b,.wta b{display:block;font-size:15px}.wte small,.wta small{color:var(--mu);font-size:12px}.wta i{color:var(--mu);font-style:normal;font-size:20px}
+.wts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.wts3>div{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:12px 4px;text-align:center;min-width:0}
+.wts3 b{display:block;font-size:15px;color:var(--ac);overflow-wrap:anywhere}.wts3 small{color:var(--mu);font-size:11px}
+.anc{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:12px 0}
+.ant{font-size:14px;font-weight:800;margin-bottom:10px}.ans{font-size:11.5px;color:var(--mu);margin-top:8px}
+.anr{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px}
+.ann{flex:0 0 32%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anb{flex:1;height:10px;border-radius:6px;background:var(--bd);overflow:hidden;display:flex}.anb i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:6px}
+.anv{flex:0 0 auto;min-width:54px;text-align:end;color:var(--mu);font-size:11.5px}
+.ansp{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--bd)}.ansp i{display:block;height:100%}
+.anl{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:8px}
+.anl span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;background:var(--dc)}
+.ch button.wtchip{border-color:var(--ac);color:var(--ac)}
+.wtclr{display:block;margin:18px auto 0}
+</style>
+<script>
+(()=>{
+const N=100,DAY=864e5,HEX0='0'.repeat(25);
+const W=()=>D.wt||(D.wt={});
+/* خريطة التغطية: 100 خانة (كل خانة = 1% من الفيديو) محفوظة كنص سداسي عشري */
+const dec=h=>{const a=new Uint8Array(N);h=String(h||'');for(let k=0;k<25;k++){const v=parseInt(h[k]||'0',16)||0;for(let b=0;b<4;b++)a[k*4+b]=(v>>(3-b))&1}return a};
+const enc=a=>{let s='';for(let k=0;k<25;k++){let v=0;for(let b=0;b<4;b++)v=v<<1|a[k*4+b];s+=v.toString(16)}return s};
+const bc=a=>{let n=0;for(let k=0;k<N;k++)n+=a[k];return n};
+const pcR=r=>bc(dec(r.cv));
+const rec=i=>W()[i]||(W()[i]={o:0,v:0,t:0,c:0,sk:0,cv:HEX0,d:0,lp:0,f:0,l:0,rw:0,dn:0});
+const ST={new:['لم يبدأ','#9b98c4'],watching:['قيد المشاهدة','#ffc43a'],paused:['متوقف مؤقتاً','#ff8a3d'],done:['مكتمل','#34d399'],rewatch:['إعادة مشاهدة','#a78bfa']};
+const inInc=k=>k==='watching'||k==='paused';
+let SS=null,wtf='inc',wtn=30,wtx='',anp=30;
+/* سجل يومي لوقت المشاهدة (للإحصائيات) */
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>new Date(Date.now());
+const WA=()=>D.wa||(D.wa={});
+function addDay(sec){const k=dk(today()),a=WA()[k]||(WA()[k]={s:0,c:{},k:{}}),ch=SS.r.ch||'غير معروف',ct=SS.r.k||'';a.s+=sec;a.c[ch]=(a.c[ch]||0)+sec;a.k[ct]=(a.k[ct]||0)+sec}
+function pruneDays(){const t=today(),lim=dk(new Date(t.getFullYear(),t.getMonth(),t.getDate()-400));Object.keys(WA()).forEach(k=>{if(k<lim)delete WA()[k]})}
+const live=i=>!!SS&&SS.i===i;
+const stOf=i=>{const r=W()[i];if(!r||!r.f)return'new';if(r.rw)return'rewatch';if(r.dn)return'done';
+ if(live(i))return SS.s===2?'paused':'watching';
+ return Date.now()-r.l<3*DAY?'watching':'paused'};
+const pctOf=i=>{const r=W()[i];if(!r)return 0;return Math.round((live(i)?SS.n:pcR(r))/N*100)};
+const tf=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+c:m+':'+c};
+const dur=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return h?h+' س '+m+' د':m?m+' د'+(c?' '+c+' ث':''):c+' ث'};
+const dt=ts=>{try{return new Date(ts).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return new Date(ts).toLocaleString()}};
+const strip=bits=>{const T='var(--bd)',C='var(--ac)';let p=0;const s=[];for(let k=0;k<N;){if(!bits[k]){k++;continue}let j=k;while(j<N&&bits[j])j++;if(k>p)s.push(`${T} ${p}% ${k}%`);s.push(`${C} ${k}% ${j}%`);p=j;k=j}if(p<N)s.push(`${T} ${p}% 100%`);return`linear-gradient(90deg,${s.join(',')})`};
+function vals(r,i){const lv=live(i),n=lv?SS.n:pcR(r);
+ return{pct:Math.round(n/N*100)+'%',time:dur(r.t),opens:r.o||0,views:r.v||0,skips:r.sk||0,done:r.c||0,
+  first:r.f?dt(r.f):'—',lastw:lv&&SS.s===1?'الآن':(r.l?dt(r.l):'—'),pos:r.lp>0?tf(r.lp)+(r.d?' / '+tf(r.d):''):'—'}}
+const CELLS=[['pct','نسبة المشاهدة الفعلية'],['time','إجمالي وقت المشاهدة'],['opens','مرات الفتح'],['views','مرات المشاهدة'],['skips','مرات التخطي'],['done','مرات الإكمال'],['first','أول مشاهدة'],['lastw','آخر مشاهدة']];
+const grid=(r,i)=>{const v=vals(r,i);return`<div class="wtg">${CELLS.map(([k,l])=>`<div><small>${l}</small><b data-k="${k}">${v[k]}</b></div>`).join('')}<div class="w2"><small>آخر موضع وصلت إليه</small><b data-k="pos">${v.pos}</b></div></div>`};
+
+/* ---------- جلسة المشاهدة الحالية ---------- */
+function mark(a,b){const d=SS.d;if(!d||b<=a)return;
+ const k0=Math.max(0,Math.floor(a*N/d-.5)+1),k1=Math.min(N-1,Math.floor(b*N/d-.5));
+ for(let k=k0;k<=k1;k++)if(!SS.bits[k]){SS.bits[k]=1;SS.n++;SS.mk++}}
+function began(){if(SS.began)return;SS.began=1;const r=SS.r;
+ if(r.dn){r.dn=0;r.rw=1;SS.bits=new Uint8Array(N);SS.n=0}   /* إعادة مشاهدة: تمريرة جديدة */
+ if(!r.f)r.f=Date.now();r.l=Date.now()}
+function chk(){const r=SS.r;if(SS.n>=N*.9&&!r.dn){r.dn=1;r.rw=0;r.c++;SS.done=1;D.seen[SS.i]=1;r.cv=enc(SS.bits);save();toast('اكتمل الفيديو ✓')}}
+function startSession(i,had){
+ const r=rec(i);r.o++;
+ if(P&&P.i===i){r.ti=P.t;r.ch=P.c;r.k=P.k||r.k||''}
+ if(!had)delete D.seen[i];   /* لا يُعتبر الفيديو «مشاهداً» إلا عند اكتماله */
+ SS={i,r,bits:dec(r.cv),n:0,s:-1,pl:0,lt:0,lw:0,d:r.d||0,rt:1,sw:0,mk:0,vc:0,sv:Date.now(),pt:0,done:0,began:0};
+ SS.n=bc(SS.bits);pruneDays();save();mount()}
+function endSession(){const S=SS;if(!S)return;const r=S.r;r.cv=enc(S.bits);
+ if(S.sw>0)r.l=Date.now();
+ if(S.sw>=10){const q=D.ss||(D.ss={n:0,s:0});q.n++;q.s+=S.sw}
+ if(!S.done&&!r.dn&&S.sw<20&&S.mk<=N*.1)r.sk++;   /* فتحه وغادر سريعاً = تخطٍّ */
+ SS=null;save()}
+function tick(d){const S=SS,now=Date.now(),r=S.r;
+ if(d.duration>0){S.d=d.duration;r.d=d.duration}
+ if(d.playbackRate>0)S.rt=d.playbackRate;
+ const was=S.pl,t=d.currentTime;
+ if(d.playerState!==undefined)S.s=d.playerState;
+ if(S.s===1&&!S.began)began();
+ if(d.playerState===0&&S.d&&S.d-(typeof t==='number'?t:S.lt)<3)mark(S.lt,S.d);
+ if(was&&typeof t==='number'&&S.lw){
+  const dw=(now-S.lw)/1e3,dm=t-S.lt;
+  if(dm>0&&dm<=dw*S.rt*1.6+1.5){const add=Math.min(dw,dm/S.rt+1);mark(S.lt,t);S.sw+=add;r.t+=add;addDay(add)}   /* غير ذلك = قفز/تحريك الشريط فلا يُحتسب مشاهدة */
+ }
+ if(typeof t==='number'){S.lt=t;S.lw=now;if(t>0)r.lp=t}
+ if(d.playerState===0&&S.d)r.lp=S.d;
+ S.pl=S.s===1;
+ if(!S.vc&&S.sw>=10){S.vc=1;r.v++}
+ if(S.s===1){r.l=now;if(now-S.sv>1e4){S.sv=now;r.cv=enc(S.bits);save()}}
+ chk();
+ if(d.playerState!==undefined||now-S.pt>1000){S.pt=now;upd()}}
+addEventListener('message',e=>{if(!SS||!P||P.i!==SS.i)return;const f=$('#pl iframe');if(!f||e.source!==f.contentWindow)return;
+ let d;try{d=JSON.parse(e.data).info}catch(x){return}if(!d)return;tick(d)},true);
+const flush=()=>{if(SS){SS.r.cv=enc(SS.bits);if(SS.sw>0)SS.r.l=Date.now()}try{save()}catch(e){}};
+addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+/* ---------- لوحة «ملف المتابعة» داخل المشغل ---------- */
+function mount(){const nt=$('#pl .nt');if(!nt||!SS)return;const o=$('#wtp');if(o)o.remove();
+ const[lb,cl]=ST[stOf(SS.i)];
+ nt.insertAdjacentHTML('beforebegin',`<div id="wtp" class="wtp"><div class="wth"><b>📊 ملف المتابعة</b><span class="wch" style="--wc:${cl}">${lb}</span></div><div class="wtstrip"></div>${grid(SS.r,SS.i)}</div>`);upd()}
+function upd(){const p=$('#wtp');if(!p||!SS)return;const i=SS.i,[lb,cl]=ST[stOf(i)],v=vals(SS.r,i);
+ p.querySelectorAll('[data-k]').forEach(el=>{el.textContent=v[el.dataset.k]});
+ const c=p.querySelector('.wch');c.textContent=lb;c.style.setProperty('--wc',cl);
+ p.querySelector('.wtstrip').style.background=strip(SS.bits)}
+
+/* ---------- ربط مع التشغيل والإغلاق ---------- */
+const play0=play;
+play=function(i){const had=!!D.seen[i];play0(i);if(!P||P.i!==i)return;if(SS)endSession();startSession(i,had)};
+const shut0=shut;
+shut=function(){endSession();shut0()};
+
+/* ---------- شارات البطاقات ---------- */
+const idOf=el=>{if(el.dataset.i)return el.dataset.i;const m=((el.querySelector('img')||{}).src||'').match(/\/vi\/([\w-]{11})\//);return m?m[1]:''};
+function deco(){document.querySelectorAll('.vc[data-i]:not([data-w]),.pst[data-i]:not([data-w]),.yv:not([data-w])').forEach(el=>{
+ el.dataset.w=1;const i=idOf(el),r=W()[i];if(!r||!r.f)return;
+ const k=stOf(i),[lb,cl]=ST[k],p=pctOf(i),host=el.classList.contains('pst')?el:el.querySelector('.th');if(!host)return;
+ host.classList.add('wd');
+ host.insertAdjacentHTML('beforeend',`<span class="wch wcc" style="--wc:${cl}">${lb}${k==='done'?'':' · '+p+'%'}</span><span class="wbar"><i style="width:${p}%;background:${cl}"></i></span>`)})}
+let mt=0;new MutationObserver(()=>{if(mt)return;mt=setTimeout(()=>{mt=0;deco()},60)}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- صفحة «غير المكتمل / متتبع المشاهدة» ---------- */
+const items=()=>Object.keys(W()).filter(i=>W()[i].f).map(i=>({i,r:W()[i],k:stOf(i)})).sort((a,b)=>b.r.l-a.r.l);
+const match=(x,f)=>f==='all'||(f==='inc'?inInc(x.k):x.k===f);
+const wtCard=({i,r,k})=>{const[lb,cl]=ST[k],bits=live(i)?SS.bits:dec(r.cv),p=pctOf(i);
+ const go=k==='done'?'🔁 إعادة المشاهدة':(r.lp>5?'▶ تابع من '+tf(r.lp):'▶ شاهد');
+ return`<article class="wtc" data-wti="${i}"><div class="wtt"><div class="th"><img loading="lazy" data-v src="https://i.ytimg.com/vi/${i}/mqdefault.jpg" alt=""><span class="wch wcc" style="--wc:${cl}">${lb}</span></div><div class="wtb"><h3>${esc(r.ti||'فيديو')}</h3><div class="wtm">${esc(r.ch||'')}${r.l?' · '+ago(r.l):''}</div></div></div>
+<div class="wtstrip" style="background:${strip(bits)}"></div>
+<div class="wtsum"><span><b>${p}%</b> مشاهدة فعلية</span><span>⏱ ${dur(r.t)}</span><span>👁 ${r.o||0} فتح</span>${r.sk?`<span>⏭ ${r.sk} تخطي</span>`:''}</div>
+<div class="wtact"><button class="bt" data-wtplay="${i}">${go}</button><button class="bt g" data-wtd="${i}">${wtx===i?'إخفاء':'التفاصيل'}</button><button class="bt g" data-wtrst="${i}">تصفير</button></div>${wtx===i?grid(r,i):''}</article>`};
+function vWt(){const a=items(),inc=a.filter(x=>inInc(x.k)).length,dn=a.filter(x=>x.k==='done').length,tt=Object.values(W()).reduce((s,r)=>s+(r.t||0),0);
+ const FL=[['inc','غير مكتمل'],['watching','قيد المشاهدة'],['paused','متوقف مؤقتاً'],['rewatch','إعادة مشاهدة'],['done','مكتمل'],['all','الكل']],list=a.filter(x=>match(x,wtf));
+ return`<div class="tb"><button class="ib" data-go="lib" aria-label="رجوع">${IC.back}</button><h2>${img('logo')}تابع المشاهدة</h2><button class="ib" data-wtdel aria-label="حذف السجل">🗑</button></div>
+<div class="wts4"><div><b>${a.length}</b><small>فيديو متتبَّع</small></div><div><b>${inc}</b><small>غير مكتمل</small></div><div><b>${dn}</b><small>مكتمل</small></div><div><b>${dur(tt)}</b><small>إجمالي الوقت</small></div></div>
+<div class="ch">${FL.map(([k,n])=>`<button data-wtf="${k}" class="${wtf===k?'on':''}">${n} (${a.filter(x=>match(x,k)).length})</button>`).join('')}</div>`
+ +(list.length?list.slice(0,wtn).map(wtCard).join('')+(list.length>wtn?`<div class="mo"><button class="bt g" data-wtmore>عرض المزيد</button></div>`:''):empty('reel','لا توجد فيديوهات هنا','شاهد فيديو وسيظهر ملف متابعته هنا تلقائياً'))
+ +(a.length?`<button class="bt g wtclr" data-wtclr>🗑 حذف السجل</button>`:'')}
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const lastKeys=n=>{const t=today(),a=[];for(let k=n-1;k>=0;k--)a.push(dk(new Date(t.getFullYear(),t.getMonth(),t.getDate()-k)));return a};
+const sumK=ks=>ks.reduce((s,k)=>s+((WA()[k]||{}).s||0),0);
+const keysFor=p=>p?lastKeys(p):Object.keys(WA());
+function agg(ks,f){const m={};ks.forEach(k=>{const a=WA()[k];if(!a)return;for(const n in a[f])m[n]=(m[n]||0)+a[f][n]});return m}
+const hb=(arr,fmt)=>{const mx=Math.max(1,...arr.map(x=>x[1]));return arr.map(([n,v])=>`<div class="anr"><span class="ann">${esc(n)}</span><span class="anb"><i style="width:${v?Math.max(3,v/mx*100):0}%"></i></span><span class="anv">${fmt(v)}</span></div>`).join('')};
+const hr=sec=>{const h=(sec||0)/3600,t=h>=1?h.toFixed(1):h.toFixed(2);return t.replace(/\.?0+$/,'')+' س'};
+function chart(){const ks=lastKeys(30),vs=ks.map(k=>(WA()[k]||{}).s||0),mx=Math.max(...vs,60),w=300,H=110,bw=w/30,lb=i=>{const p=ks[i].split('-');return+p[2]+'/'+ +p[1]};
+ const bars=vs.map((v,i)=>{const h=v/mx*(H-6);return`<rect x="${(i*bw+1.5).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${v>0?Math.max(2,h).toFixed(1):0}" rx="2" style="fill:${i===29?'var(--ac2)':'var(--ac)'}"><title>${ks[i]} · ${hr(v)}</title></rect>`}).join('');
+ const tx=[[0,'start'],[14,'middle'],[29,'end']].map(([i,a])=>`<text x="${a==='start'?0:a==='end'?w:(i*bw+bw/2).toFixed(1)}" y="${H+13}" text-anchor="${a}" style="fill:var(--mu);font-size:8px">${lb(i)}</text>`).join('');
+ const best=vs.indexOf(Math.max(...vs));
+ return`<div style="direction:ltr"><svg viewBox="0 0 ${w} ${H+16}" width="100%" role="img" aria-label="نشاط آخر 30 يوماً"><line x1="0" x2="${w}" y1="${H}" y2="${H}" style="stroke:var(--bd)"/>${bars}${tx}</svg></div><div class="ans">${vs[best]>0?'أعلى يوم: '+lb(best)+' · '+hr(vs[best]):'لا يوجد نشاط مسجَّل بعد'}</div>`}
+function vAn(){const t1=sumK(lastKeys(1)),t7=sumK(lastKeys(7)),t30=sumK(lastKeys(30)),ks=keysFor(anp),tot=sumK(ks);
+ const rs=Object.values(W()).filter(r=>r.f),dn=rs.filter(r=>r.c>0).length,ab=rs.filter(r=>!(r.c>0)).length,all=dn+ab,pd=all?Math.round(dn/all*100):0,q=D.ss||{n:0,s:0};
+ const ch=Object.entries(agg(ks,'c')).sort((a,b)=>b[1]-a[1]).slice(0,5),
+  ct=Object.entries(agg(ks,'k')).map(([k,v])=>[k&&SEC[k]?SEC[k].n:'غير مصنف',v]).reduce((m,[n,v])=>{m[n]=(m[n]||0)+v;return m},{}),
+  cts=Object.entries(ct).sort((a,b)=>b[1]-a[1]).slice(0,6),
+  w=Array(7).fill(0);ks.forEach(k=>{const p=k.split('-');w[new Date(+p[0],p[1]-1,+p[2]).getDay()]+=(WA()[k]||{}).s||0});
+ const best=w.indexOf(Math.max(...w)),has=tot>0,none=empty('reel','لا توجد بيانات بعد','ابدأ المشاهدة وستظهر هنا تلقائياً');
+ return`<div class="tb"><button class="ib" data-go="home" aria-label="رجوع">${IC.back}</button><h2>📈 إحصائيات المشاهدة</h2></div>
+<div class="wts3"><div><b>${hr(t1)}</b><small>اليوم</small></div><div><b>${hr(t7)}</b><small>آخر 7 أيام</small></div><div><b>${hr(t30)}</b><small>آخر 30 يوماً</small></div></div>
+<div class="anc"><div class="ant">نشاطك خلال آخر 30 يوماً</div>${chart()}</div>
+<div class="wts4"><div><b>${q.n?hr(q.s/q.n):'—'}</b><small>متوسط الجلسة</small></div><div><b>${dn}</b><small>شاهدتها بالكامل</small></div><div><b>${q.n}</b><small>عدد الجلسات</small></div><div><b>${hr(t30/30)}</b><small>متوسط يومي</small></div></div>
+<div class="anc"><div class="ant">المكتمل مقابل المتروك</div>${all?`<div class="ansp"><i style="width:${pd}%;background:#34d399"></i><i style="width:${100-pd}%;background:#ff8a3d"></i></div><div class="anl"><span style="--dc:#34d399">مكتمل ${dn} (${pd}%)</span><span style="--dc:#ff8a3d">متروك ${ab} (${100-pd}%)</span></div>`:'<div class="ans">لا توجد فيديوهات متتبَّعة بعد</div>'}</div>
+<div class="ch">${[[7,'آخر 7 أيام'],[30,'آخر 30 يوماً'],[0,'كل الفترة']].map(([n,l])=>`<button data-anp="${n}" class="${anp===n?'on':''}">${l}</button>`).join('')}</div>
+${has?`<div class="anc"><div class="ant">أكثر القنوات مشاهدة</div>${hb(ch,hr)}</div>
+<div class="anc"><div class="ant">أكثر التصنيفات استهلاكاً لوقتك</div>${hb(cts,hr)}</div>
+<div class="anc"><div class="ant">أيام الأسبوع</div>${hb(WD.map((n,i)=>[n,w[i]]),hr)}<div class="ans">الأكثر مشاهدة: ${WD[best]}</div></div>`:none}
+<div class="ans" style="text-align:center">تُسجَّل الإحصائيات من وقت تفعيل هذه الميزة فقط</div>`}
+function delDlg(){const m=document.createElement('div');m.className='md';
+ m.innerHTML='<div><b>حذف السجل</b><p style="color:var(--mu);font-size:13px;margin:6px 0">اختر ما تريد حذفه</p><button class="bt g" data-d="1">حذف ملفات المتابعة فقط</button><button class="bt g" data-d="2">حذف المتابعة والإحصائيات</button><button class="bt g" data-d="0">إلغاء</button></div>';
+ document.body.appendChild(m);
+ m.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target===m||(b&&b.dataset.d==='0')){m.remove();return}if(!b)return;
+  SS=null;D.wt={};if(b.dataset.d==='2'){D.wa={};D.ss={n:0,s:0}}save();m.remove();toast('تم الحذف');render()}}
+const vs_=vSec;vSec=k=>k==='wt'?vWt():k==='an'?vAn():vs_(k);
+
+const S0=()=>D.set,ANI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>';
+const r_=render;
+render=function(){r_();
+ if(view==='home'&&!q){const h=$('#hm'),cg=h&&h.querySelector('.cg');
+  if(cg&&!h.querySelector('[data-wtk]')){const n=items().filter(x=>inInc(x.k)).length;
+   cg.insertAdjacentHTML('afterend',`<button class="wta" data-wtgo data-wtk><span>▶️</span><div><b>تابع المشاهدة</b><small>${n?n+' فيديو غير مكتمل بانتظارك':'تابع تقدمك في كل فيديو'}</small></div><i>‹</i></button>`)}}
+ if(view==='lib'){const c=$('#main .ch');
+  if(c&&!c.querySelector('[data-wtgo]')){const n=items().filter(x=>inInc(x.k)).length;c.insertAdjacentHTML('beforeend',`<button data-wtgo class="wtchip">📊 غير مكتمل (${n})</button>`)}}
+ const nav=$('#nv');
+ if(nav&&!S0().kids&&!nav.querySelector('[data-go="an"]')){nav.insertAdjacentHTML('beforeend',`<button data-go="an" class="${view==='an'?'on':''}">${ANI}<span>إحصائيات</span></button>`);const a=nav.querySelector('.on');if(a&&a.scrollIntoView)a.scrollIntoView({inline:'center',block:'nearest'})}
+ deco()};
+
+document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
+ if(x=q('data-wtplay')){const i=x.dataset.wtplay,r=W()[i]||{};if(!getV(i))V.set(i,{i,t:r.ti||'فيديو',c:r.ch||'',p:r.l||Date.now(),k:r.k||'',s:'',h:''});play(i);return}
+ if(x=q('data-wtd')){wtx=wtx===x.dataset.wtd?'':x.dataset.wtd;render();return}
+ if(x=q('data-wtrst')){const i=x.dataset.wtrst;ask('تصفير ملف متابعة هذا الفيديو؟',()=>{if(SS&&SS.i===i)SS=null;delete W()[i];save();render()});return}
+ if(x=q('data-wtf')){wtf=x.dataset.wtf;wtn=30;render();return}
+ if(q('data-wtmore')){wtn+=30;render();return}
+ if(q('data-wtclr')||q('data-wtdel')){delDlg();return}
+ if(q('data-ango')){go('an');return}
+ if(x=q('data-anp')){anp=+x.dataset.anp;render();return}
+ if(q('data-wtgo')){go('wt');return}
+});
+render();
+})();
 </script>
 </body></html>
