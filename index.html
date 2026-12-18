@@ -1617,7 +1617,7 @@ function show(){
   +'<h3 id="tgt1">تابع قناتنا على التليجرام</h3>'
   +'<p>للوصول إلى أحدث نسخ التطبيق</p>'
   +'<div class="tgh"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 15.17l-.4 4.18c.57 0 .82-.25 1.12-.54l2.69-2.57 5.58 4.09c1.02.57 1.74.27 2.02-.94l3.66-17.15h0c.32-1.5-.54-2.09-1.54-1.72L1.4 9.27c-1.47.57-1.45 1.39-.25 1.76l5.5 1.71L19.43 4.7c.6-.4 1.15-.18.7.22"/></svg><span>'+HANDLE+'</span></div>'
-  +'<a class="tga" href="'+URL_+'" target="_blank" rel="noopener noreferrer">'+ICO+'<span>اذهب إلى التليجرام</span></a>'
+  +'<a class="tga" href="'+URL_+'" target="_self" rel="noopener noreferrer">'+ICO+'<span>اذهب إلى التليجرام</span></a>'
   +'<button type="button" class="tgn">لا شكراً</button></div>';
  document.body.appendChild(d);document.body.classList.add('lock');
  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
@@ -1639,7 +1639,7 @@ function inject(){
  if(!h||h.textContent.trim()!=='الإعدادات'){return}
  if(m.querySelector('#tgrow'))return;
  const tb=m.querySelector('.tb');if(!tb)return;
- tb.insertAdjacentHTML('afterend','<a id="tgrow" href="'+URL_+'" target="_blank" rel="noopener noreferrer" aria-label="قناتنا على التليجرام '+HANDLE+'"><span class="tgo">'+ICO+'</span><span class="tgt"><small>قناتنا على التليجرام</small><b>'+HANDLE+'</b></span><span class="tgk" aria-hidden="true">‹</span></a>');
+ tb.insertAdjacentHTML('afterend','<a id="tgrow" href="'+URL_+'" target="_self" rel="noopener noreferrer" aria-label="قناتنا على التليجرام '+HANDLE+'"><span class="tgo">'+ICO+'</span><span class="tgt"><small>قناتنا على التليجرام</small><b>'+HANDLE+'</b></span><span class="tgk" aria-hidden="true">‹</span></a>');
 }
 let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;inject()})};
 const m=document.getElementById('main');
